@@ -1,8 +1,10 @@
 """Embedding models behind one interface, with a content-addressed disk cache.
 
 EMBEDDERS maps a config name to a factory. `text-embedding-3-small` is the
-baseline (CLAUDE.md stack); `hash64` is a deterministic offline embedder for
-tests and smoke runs whose numbers mean nothing.
+baseline (CLAUDE.md stack); `bge-small-en-v1.5` is a local CPU model (ONNX via
+fastembed, `uv sync --extra local`) that needs no API key; `hash64` is a
+deterministic offline embedder for tests and smoke runs whose numbers mean
+nothing.
 
 The cache (.cache/embeddings/<model>.sqlite) is keyed by sha256 of the text,
 so re-indexing after a chunking change only pays for chunks whose text is new,
@@ -120,6 +122,46 @@ class OpenAIEmbedder:
         return out
 
 
+# ------------------------------------------------------------------ local
+
+
+class LocalEmbedder:
+    """A small open model run on CPU through fastembed (ONNX). No key, ~70MB download
+    on first use. Output is L2-normalised, so cosine distance in pgvector applies."""
+
+    def __init__(self, model: str, dim: int, batch_size: int = 64, engine: Any | None = None):
+        self._model = model
+        self._dim = dim
+        self.batch_size = batch_size
+        self._engine = engine
+
+    @property
+    def name(self) -> str:
+        return self._model.split("/")[-1]
+
+    @property
+    def dim(self) -> int:
+        return self._dim
+
+    def _get_engine(self) -> Any:
+        if self._engine is None:
+            try:
+                from fastembed import TextEmbedding
+            except ImportError:
+                raise RuntimeError(
+                    f"fastembed is not installed; needed for the local embedder {self.name}. "
+                    "Run `uv sync --extra local`."
+                ) from None
+            self._engine = TextEmbedding(self._model)
+        return self._engine
+
+    def embed(self, texts: Sequence[str]) -> list[list[float]]:
+        engine = self._get_engine()
+        return [
+            [float(x) for x in v] for v in engine.embed(list(texts), batch_size=self.batch_size)
+        ]
+
+
 # ------------------------------------------------------------------ cache
 
 
@@ -194,6 +236,7 @@ def _unpack(blob: bytes) -> list[float]:
 
 EMBEDDERS: dict[str, Callable[[], Embedder]] = {
     "text-embedding-3-small": lambda: OpenAIEmbedder("text-embedding-3-small", dim=1536),
+    "bge-small-en-v1.5": lambda: LocalEmbedder("BAAI/bge-small-en-v1.5", dim=384),
     "hash64": HashEmbedder,
 }
 

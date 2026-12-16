@@ -24,6 +24,9 @@ observe = [
 pg = [
     "pgserver>=0.1.4",
 ]
+local = [
+    "fastembed>=0.4",
+]
 
 [dependency-groups]
 dev = [

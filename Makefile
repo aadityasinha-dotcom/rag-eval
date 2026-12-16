@@ -1,4 +1,4 @@
-.PHONY: dev down pg-start pg-stop pg-status fetch index eval lint test chunks grep golden-check golden-freeze search
+.PHONY: dev down pg-start pg-stop pg-status fetch index eval lint test chunks grep golden-check golden-freeze search misses
 
 UV ?= uv
 
@@ -40,6 +40,9 @@ search:           ## dense top-k for a query: make search Q="lock a table" [CONF
 
 eval:             ## make eval CONFIG=evals/configs/baseline.yaml [GENERATE=1] [FAITHFULNESS=1]
 	$(UV) run python -m evals.run $(CONFIG) $(if $(GENERATE),--generate,) $(if $(FAITHFULNESS),--faithfulness,)
+
+misses:           ## where retrieval failed in the newest run (or RUN=evals/runs/x.json)
+	$(UV) run python -m evals.misses $(RUN)
 
 lint:
 	$(UV) run ruff check .

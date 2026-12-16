@@ -23,6 +23,7 @@ def test_checked_in_configs_load() -> None:
         judge="claude-sonnet-4-6",
     )
     assert load_config(CONFIGS / "smoke-hash64.yaml").embedding == "hash64"
+    assert load_config(CONFIGS / "baseline-local.yaml").embedding == "bge-small-en-v1.5"
 
 
 @pytest.mark.parametrize(

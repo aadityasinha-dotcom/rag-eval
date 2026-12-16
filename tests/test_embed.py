@@ -10,7 +10,14 @@ from typing import Any
 
 import pytest
 
-from ingest.embed import EMBEDDERS, CachedEmbedder, HashEmbedder, OpenAIEmbedder, get_embedder
+from ingest.embed import (
+    EMBEDDERS,
+    CachedEmbedder,
+    HashEmbedder,
+    LocalEmbedder,
+    OpenAIEmbedder,
+    get_embedder,
+)
 
 
 @dataclass
@@ -85,8 +92,36 @@ def test_openai_embedder_needs_key(monkeypatch: pytest.MonkeyPatch) -> None:
         OpenAIEmbedder("text-embedding-3-small", dim=1536).embed(["x"])
 
 
+def test_local_embedder_uses_engine_and_converts_to_floats() -> None:
+    class Engine:
+        def __init__(self) -> None:
+            self.calls: list[tuple[list[str], int]] = []
+
+        def embed(self, texts: list[str], batch_size: int) -> Any:
+            self.calls.append((texts, batch_size))
+            import array
+
+            return (array.array("f", [len(t), 0.5]) for t in texts)
+
+    engine = Engine()
+    e = LocalEmbedder("BAAI/bge-small-en-v1.5", dim=2, batch_size=8, engine=engine)
+    assert e.name == "bge-small-en-v1.5" and e.dim == 2
+    out = e.embed(["ab", "abcd"])
+    assert out == [[2.0, 0.5], [4.0, 0.5]] and all(type(x) is float for v in out for x in v)
+    assert engine.calls == [(["ab", "abcd"], 8)]
+
+
+def test_local_embedder_missing_dependency_message(monkeypatch: pytest.MonkeyPatch) -> None:
+    import sys
+
+    monkeypatch.setitem(sys.modules, "fastembed", None)
+    with pytest.raises(RuntimeError, match="uv sync --extra local"):
+        LocalEmbedder("BAAI/bge-small-en-v1.5", dim=384).embed(["x"])
+
+
 def test_registry() -> None:
-    assert set(EMBEDDERS) == {"text-embedding-3-small", "hash64"}
+    assert set(EMBEDDERS) == {"text-embedding-3-small", "bge-small-en-v1.5", "hash64"}
+    assert get_embedder("bge-small-en-v1.5", cache=False).dim == 384
     e = get_embedder("text-embedding-3-small")
     assert (e.name, e.dim) == ("text-embedding-3-small", 1536)
     assert get_embedder("hash64", cache=False).dim == 64

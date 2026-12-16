@@ -108,6 +108,7 @@ make golden-freeze  # record cited chunks' text hashes after labelling (FORCE=1 
 make index CONFIG=  # ingest corpus with a chunking strategy
 make search Q=      # dense top-k for one query (sanity check, not a metric)
 make eval CONFIG=   # run golden set, append row to results.md
+make misses         # per-query retrieval misses from the newest run file
 make lint           # ruff + mypy
 make test
 ```

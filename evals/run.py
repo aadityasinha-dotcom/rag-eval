@@ -83,6 +83,7 @@ class RunResult:
     judge: str | None = None
     instrumented: bool = False
     queries: list[QueryResult] = field(default_factory=list)
+    golden_questions: dict[str, str] = field(default_factory=dict)  # id -> question text
 
     @property
     def retrieval_scores(self) -> AggregateScores:
@@ -146,6 +147,7 @@ def run(
         generator=generator.name if generator else None,
         judge=judge.name if judge else None,
         instrumented=instrument.setup(release=git_commit()),
+        golden_questions={e.id: e.question for e in entries},
     )
 
     def one_query(e: GoldenEntry) -> QueryResult:
@@ -256,6 +258,7 @@ def write_run_file(res: RunResult, runs_dir: Path = RUNS_DIR) -> Path:
         "instrumented": res.instrumented,
         "retrieval": asdict(res.retrieval_scores),
         "faithfulness_mean_n": res.faithfulness(),
+        "golden_questions": res.golden_questions,
         "retrieval_ms_p50_p95": res.latency_percentiles(),
         "abstain_accuracy": res.abstain_accuracy(),
         "queries": [asdict(q) for q in res.queries],

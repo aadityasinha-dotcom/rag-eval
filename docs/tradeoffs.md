@@ -139,3 +139,13 @@ own calls are not traced: they are eval overhead, not $/query. Embedding
 calls are traced only at query time, not during indexing, for the same
 reason. The SDK does no cost math; `$/query` in results.md stays blank until
 a read-back from the platform exists, and the run file keeps trace ids for it.
+
+## Keyless baseline (bge-small-en-v1.5)
+
+`baseline-local.yaml` swaps only the embedder: `BAAI/bge-small-en-v1.5`
+(384-d) run on CPU via fastembed/ONNX, no API key, no PyTorch. It exists so
+a real first row can land before any key does. It is a row of its own,
+labelled with its embedder, not a proxy for the `text-embedding-3-small`
+baseline; when that key arrives the two rows are a free embedder comparison
+with everything else held fixed. Queries and passages are embedded the same
+way (no instruction prefix); bge v1.5 documents that as acceptable.

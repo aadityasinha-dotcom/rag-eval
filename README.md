@@ -69,8 +69,11 @@ make eval  CONFIG=evals/configs/baseline.yaml FAITHFULNESS=1 # ...and judges the
 package and writes its URL to `.pg/DATABASE_URL`, which every command picks up
 when `DATABASE_URL` is unset. `make pg-stop` stops it and keeps the data.
 
-`evals/configs/smoke-hash64.yaml` runs the whole pipeline offline with a
-deterministic hash embedder and no keys. Its numbers are meaningless and are
+`evals/configs/baseline-local.yaml` is a keyless baseline: the same pipeline
+with a small open embedding model run on CPU (`uv sync --extra local`,
+one-time ~70 MB model download). It produces a real row labelled with its
+own embedder. `evals/configs/smoke-hash64.yaml` runs the whole pipeline
+offline with a deterministic hash embedder and no keys. Its numbers are meaningless and are
 not a result.
 
 ## Writing the golden set
