@@ -1,0 +1,1947 @@
+{
+ "config": {
+  "name": "baseline-local",
+  "chunking": "fixed512",
+  "embedding": "bge-small-en-v1.5",
+  "retrieval": "dense",
+  "top_k": 5,
+  "rerank": null,
+  "generation": "claude-opus-5-5",
+  "prompt": "v1",
+  "judge": "claude-sonnet-4-6"
+ },
+ "started_utc": "2026-12-16T21:33:00Z",
+ "commit": "f45e5e8",
+ "retriever": "dense(fixed512/bge-small-en-v1.5)",
+ "generator": null,
+ "judge": null,
+ "instrumented": false,
+ "retrieval": {
+  "recall": 0.38207547169811323,
+  "mrr": 0.4078616352201258,
+  "ndcg": 0.3401762612291569,
+  "scored": 53,
+  "skipped": 8
+ },
+ "faithfulness_mean_n": [
+  null,
+  0
+ ],
+ "golden_questions": {
+  "q001": "I ran LOCK TABLE with the NOWAIT option and the table was already locked by someone else. What happens to my command?",
+  "q002": "Is there any downside to making a table UNLOGGED to speed up writes?",
+  "q003": "Why does VACUUM FULL take so much longer than a plain VACUUM, and does it block my queries?",
+  "q004": "What extra does the 'logical' WAL level record compared with 'replica', and is there a cost?",
+  "q005": "Which partitioning schemes can I use with declarative partitioning?",
+  "q006": "What kind of index do I get if I just run CREATE INDEX without saying which type, and how do I pick a different one?",
+  "q007": "Why can't my normal database user run COPY ... FROM '/path/to/file'?",
+  "q008": "How many simultaneous client connections does a fresh PostgreSQL install allow, and can I raise that while it is running?",
+  "q009": "What processes make up autovacuum, and how does work get spread across databases?",
+  "q010": "Is there a single statement that can insert, update or delete depending on whether a matching row already exists?",
+  "q011": "How do I write an insert that just skips rows that would violate a unique constraint, versus one that updates the existing row instead?",
+  "q012": "Do array positions start at 0 or 1?",
+  "q013": "Is text slower than varchar(n) or char(n)?",
+  "q014": "At what row size does PostgreSQL start compressing or moving column values out of the main table?",
+  "q015": "Which system view shows me what every connected backend is doing right now?",
+  "q016": "What is the layout of pg_hba.conf, and can an entry span more than one line?",
+  "q017": "Can I define a column whose value is always computed from other columns, and does it take up disk space?",
+  "q018": "Do I need an extension to generate a random UUID?",
+  "q019": "If I PREPARE a statement, can other connections use it, and how long does it live?",
+  "q020": "After an INSERT, how do I get back the id that a serial column assigned without running a second query?",
+  "q021": "What does the RECURSIVE keyword in a WITH clause change, and what shape must the query have?",
+  "q022": "REFRESH MATERIALIZED VIEW CONCURRENTLY fails on my view. What does it require?",
+  "q023": "How do I get just the latest row per group in a SELECT, and why do I sometimes get a random row?",
+  "q024": "What does an exclusion constraint guarantee, and does it need an index?",
+  "q025": "I want to log every query slower than a quarter of a second. Which setting, and what do 0 and -1 mean?",
+  "q026": "Which aggregate joins a column's values into one delimited string?",
+  "q027": "What does 'hot standby' mean in PostgreSQL?",
+  "q028": "Is serial a real data type?",
+  "q029": "How does pg_trgm measure how similar two strings are, and can a non-superuser install it?",
+  "q030": "In PL/pgSQL, which severity levels can RAISE use, and which one actually stops the function?",
+  "q031": "If I CLUSTER a table on an index, will new rows keep that order?",
+  "q032": "Which numeric types are exact and which are approximate, and how big can an exact one get?",
+  "q033": "What information does a client receive when a NOTIFY fires, and does the payload have to be set?",
+  "q034": "Is there a way to automatically kill connections that sit idle in the middle of a transaction?",
+  "q035": "What are advisory locks for, and does the database enforce them?",
+  "q036": "How is a window function different from an aggregate?",
+  "q037": "How can a subquery in FROM refer to a column from a table listed earlier in the same FROM clause?",
+  "q038": "My CHECK (price > 0) constraint lets NULL prices through. Is that a bug?",
+  "q039": "If I declare a foreign key without an ON DELETE clause, what happens when the referenced row is deleted, and how is that different from RESTRICT?",
+  "q040": "How much storage does a serial column use, and what is its upper limit? What about bigserial?",
+  "q041": "I want to set up logical replication. What must wal_level be on the publisher, and is that the default?",
+  "q042": "Can I add an index to a busy table without blocking writes, and can that run inside a transaction block?",
+  "q043": "Should I store JSON as json or jsonb if I need to query inside it, and which index type helps?",
+  "q044": "What is the fastest way to empty a very large table, and can it reset the table's serial counters at the same time?",
+  "q045": "For a bulk load I am tempted to turn fsync off. What is the actual risk, and is there a safer knob for everyday workloads?",
+  "q046": "Which isolation level do I get if I never specify one, and how do I change it for a single transaction?",
+  "q047": "Both pg_dump and pg_basebackup back up a running server without stopping it. Which one gives me a starting point for a replica, and which one works across CPU architectures?",
+  "q048": "What is shared_buffers set to out of the box, and what value do the docs suggest on a dedicated server with plenty of RAM?",
+  "q049": "Which index type is recommended for full-text search columns, and which for huge tables where a column correlates with physical row order?",
+  "q050": "What does ANALYZE actually produce, and do I have to run it myself?",
+  "q051": "Within one transaction, which timestamp functions stay fixed and which one keeps moving?",
+  "q052": "What does PostgreSQL do when two transactions deadlock, and what controls how long it waits before checking?",
+  "q053": "If I run LOCK TABLE without naming a mode, what lock do I get, and when is it released?",
+  "q054": "How do I specify ENGINE=InnoDB when creating a table?",
+  "q055": "What is the hourly price of a db.m5.large Amazon RDS for PostgreSQL instance?",
+  "q056": "In which PostgreSQL version was the MERGE command first introduced?",
+  "q057": "How do I switch pgAdmin 4 to a dark theme?",
+  "q058": "What does PRAGMA journal_mode=WAL do?",
+  "q059": "How many concurrent connections does the Supabase free tier allow?",
+  "q060": "What is the maximum size of a single document in MongoDB?",
+  "q061": "How do I set pool_mode to transaction in PgBouncer?"
+ },
+ "retrieval_ms_p50_p95": [
+  133.87,
+  150.23
+ ],
+ "abstain_accuracy": null,
+ "queries": [
+  {
+   "id": "q001",
+   "difficulty": "single-hop",
+   "relevant": [
+    "sql-lock#c0",
+    "sql-lock#c1",
+    "sql-lock#c8",
+    "sql-lock#c9"
+   ],
+   "retrieved": [
+    "sql-lock#c0",
+    "sql-alterindex#c4",
+    "release-16#c19",
+    "explicit-locking#c1",
+    "sql-altertable#c51"
+   ],
+   "scores": [
+    0.817888,
+    0.790468,
+    0.773654,
+    0.769687,
+    0.768276
+   ],
+   "retrieval_ms": 528.62,
+   "metrics": {
+    "recall": 0.25,
+    "mrr": 1.0,
+    "ndcg": 0.3903800499921017
+   },
+   "answer": null,
+   "faithfulness": null,
+   "trace_id": null
+  },
+  {
+   "id": "q002",
+   "difficulty": "single-hop",
+   "relevant": [
+    "sql-createtable#c15"
+   ],
+   "retrieved": [
+    "sql-createtable#c15",
+    "hot-standby#c27",
+    "routine-vacuuming#c14",
+    "routine-vacuuming#c13",
+    "non-durability#c2"
+   ],
+   "scores": [
+    0.834676,
+    0.792124,
+    0.786815,
+    0.78489,
+    0.763564
+   ],
+   "retrieval_ms": 141.88,
+   "metrics": {
+    "recall": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0
+   },
+   "answer": null,
+   "faithfulness": null,
+   "trace_id": null
+  },
+  {
+   "id": "q003",
+   "difficulty": "single-hop",
+   "relevant": [
+    "sql-vacuum#c4"
+   ],
+   "retrieved": [
+    "routine-vacuuming#c3",
+    "sql-vacuum#c28",
+    "sql-vacuum#c3",
+    "sql-vacuum#c0",
+    "routine-vacuuming#c12"
+   ],
+   "scores": [
+    0.754166,
+    0.752846,
+    0.748977,
+    0.744289,
+    0.743954
+   ],
+   "retrieval_ms": 146.57,
+   "metrics": {
+    "recall": 0.0,
+    "mrr": 0.0,
+    "ndcg": 0.0
+   },
+   "answer": null,
+   "faithfulness": null,
+   "trace_id": null
+  },
+  {
+   "id": "q004",
+   "difficulty": "single-hop",
+   "relevant": [
+    "runtime-config-wal#c3"
+   ],
+   "retrieved": [
+    "runtime-config-wal#c3",
+    "runtime-config-wal#c0",
+    "release-16-13#c1",
+    "release-16-9#c17",
+    "release-16#c34"
+   ],
+   "scores": [
+    0.778093,
+    0.746083,
+    0.741905,
+    0.740615,
+    0.731848
+   ],
+   "retrieval_ms": 146.3,
+   "metrics": {
+    "recall": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0
+   },
+   "answer": null,
+   "faithfulness": null,
+   "trace_id": null
+  },
+  {
+   "id": "q005",
+   "difficulty": "single-hop",
+   "relevant": [
+    "ddl-partitioning#c44"
+   ],
+   "retrieved": [
+    "ddl-inherit#c23",
+    "ddl-partitioning#c43",
+    "sql-createtable#c2",
+    "sql-createtable#c3",
+    "ddl-partitioning#c66"
+   ],
+   "scores": [
+    0.791441,
+    0.77977,
+    0.775685,
+    0.766322,
+    0.765683
+   ],
+   "retrieval_ms": 147.02,
+   "metrics": {
+    "recall": 0.0,
+    "mrr": 0.0,
+    "ndcg": 0.0
+   },
+   "answer": null,
+   "faithfulness": null,
+   "trace_id": null
+  },
+  {
+   "id": "q006",
+   "difficulty": "single-hop",
+   "relevant": [
+    "indexes-types#c0"
+   ],
+   "retrieved": [
+    "pageinspect#c41",
+    "sql-createindex#c0",
+    "indexes-expressional#c2",
+    "indexes-types#c0",
+    "indexes-examine#c1"
+   ],
+   "scores": [
+    0.783336,
+    0.775536,
+    0.759489,
+    0.758601,
+    0.758272
+   ],
+   "retrieval_ms": 148.56,
+   "metrics": {
+    "recall": 1.0,
+    "mrr": 0.25,
+    "ndcg": 0.43067655807339306
+   },
+   "answer": null,
+   "faithfulness": null,
+   "trace_id": null
+  },
+  {
+   "id": "q007",
+   "difficulty": "single-hop",
+   "relevant": [
+    "sql-copy#c22"
+   ],
+   "retrieved": [
+    "install-meson#c41",
+    "app-pgresetwal#c8",
+    "app-psql#c52",
+    "app-pg-dumpall#c37",
+    "sql-copy#c6"
+   ],
+   "scores": [
+    0.753117,
+    0.7405,
+    0.740366,
+    0.738777,
+    0.733064
+   ],
+   "retrieval_ms": 150.21,
+   "metrics": {
+    "recall": 0.0,
+    "mrr": 0.0,
+    "ndcg": 0.0
+   },
+   "answer": null,
+   "faithfulness": null,
+   "trace_id": null
+  },
+  {
+   "id": "q008",
+   "difficulty": "single-hop",
+   "relevant": [
+    "runtime-config-connection#c3"
+   ],
+   "retrieved": [
+    "kernel-resources#c24",
+    "kernel-resources#c33",
+    "tutorial-arch#c3",
+    "tutorial-arch#c2",
+    "installation-platform-notes#c12"
+   ],
+   "scores": [
+    0.830842,
+    0.82202,
+    0.810908,
+    0.806521,
+    0.802494
+   ],
+   "retrieval_ms": 149.22,
+   "metrics": {
+    "recall": 0.0,
+    "mrr": 0.0,
+    "ndcg": 0.0
+   },
+   "answer": null,
+   "faithfulness": null,
+   "trace_id": null
+  },
+  {
+   "id": "q009",
+   "difficulty": "single-hop",
+   "relevant": [
+    "routine-vacuuming#c66"
+   ],
+   "retrieved": [
+    "routine-vacuuming#c66",
+    "routine-vacuuming#c67",
+    "glossary#c3",
+    "routine-vacuuming#c65",
+    "routine-vacuuming#c16"
+   ],
+   "scores": [
+    0.829512,
+    0.803049,
+    0.799405,
+    0.791699,
+    0.790624
+   ],
+   "retrieval_ms": 150.23,
+   "metrics": {
+    "recall": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0
+   },
+   "answer": null,
+   "faithfulness": null,
+   "trace_id": null
+  },
+  {
+   "id": "q010",
+   "difficulty": "single-hop",
+   "relevant": [
+    "sql-merge#c0"
+   ],
+   "retrieved": [
+    "sql-createpolicy#c29",
+    "queries-with#c42",
+    "sql-createpolicy#c30",
+    "sql-merge#c1",
+    "functions-trigger#c4"
+   ],
+   "scores": [
+    0.836231,
+    0.808549,
+    0.805966,
+    0.779376,
+    0.77292
+   ],
+   "retrieval_ms": 151.3,
+   "metrics": {
+    "recall": 0.0,
+    "mrr": 0.0,
+    "ndcg": 0.0
+   },
+   "answer": null,
+   "faithfulness": null,
+   "trace_id": null
+  },
+  {
+   "id": "q011",
+   "difficulty": "single-hop",
+   "relevant": [
+    "sql-insert#c16",
+    "sql-insert#c19"
+   ],
+   "retrieved": [
+    "sql-insert#c27",
+    "sql-insert#c4",
+    "sql-insert#c38",
+    "ddl-constraints#c21",
+    "sql-insert#c26"
+   ],
+   "scores": [
+    0.838742,
+    0.805613,
+    0.80205,
+    0.800056,
+    0.798568
+   ],
+   "retrieval_ms": 132.36,
+   "metrics": {
+    "recall": 0.0,
+    "mrr": 0.0,
+    "ndcg": 0.0
+   },
+   "answer": null,
+   "faithfulness": null,
+   "trace_id": null
+  },
+  {
+   "id": "q012",
+   "difficulty": "single-hop",
+   "relevant": [
+    "arrays#c11",
+    "arrays#c12"
+   ],
+   "retrieved": [
+    "functions-array#c9",
+    "functions-array#c11",
+    "arrays#c35",
+    "arrays#c24",
+    "arrays#c34"
+   ],
+   "scores": [
+    0.799084,
+    0.796913,
+    0.789731,
+    0.772213,
+    0.768289
+   ],
+   "retrieval_ms": 126.39,
+   "metrics": {
+    "recall": 0.0,
+    "mrr": 0.0,
+    "ndcg": 0.0
+   },
+   "answer": null,
+   "faithfulness": null,
+   "trace_id": null
+  },
+  {
+   "id": "q013",
+   "difficulty": "single-hop",
+   "relevant": [
+    "datatype-character#c9"
+   ],
+   "retrieved": [
+    "datatype-character#c3",
+    "typeconv-query#c3",
+    "datatype-character#c10",
+    "datatype-character#c4",
+    "datatype-character#c2"
+   ],
+   "scores": [
+    0.775928,
+    0.766036,
+    0.765373,
+    0.755945,
+    0.753823
+   ],
+   "retrieval_ms": 128.61,
+   "metrics": {
+    "recall": 0.0,
+    "mrr": 0.0,
+    "ndcg": 0.0
+   },
+   "answer": null,
+   "faithfulness": null,
+   "trace_id": null
+  },
+  {
+   "id": "q014",
+   "difficulty": "single-hop",
+   "relevant": [
+    "storage-toast#c13",
+    "storage-toast#c14"
+   ],
+   "retrieved": [
+    "sql-createtype#c31",
+    "functions-admin#c67",
+    "ddl-partitioning#c15",
+    "sql-update#c25",
+    "contrib-dblink-build-sql-update#c4"
+   ],
+   "scores": [
+    0.783298,
+    0.781884,
+    0.777709,
+    0.770585,
+    0.762441
+   ],
+   "retrieval_ms": 129.49,
+   "metrics": {
+    "recall": 0.0,
+    "mrr": 0.0,
+    "ndcg": 0.0
+   },
+   "answer": null,
+   "faithfulness": null,
+   "trace_id": null
+  },
+  {
+   "id": "q015",
+   "difficulty": "single-hop",
+   "relevant": [
+    "monitoring-stats#c14"
+   ],
+   "retrieved": [
+    "progress-reporting#c7",
+    "app-pg-dumpall#c37",
+    "views-overview#c0",
+    "monitoring-stats#c94",
+    "warm-standby#c32"
+   ],
+   "scores": [
+    0.719511,
+    0.703967,
+    0.696708,
+    0.69475,
+    0.690249
+   ],
+   "retrieval_ms": 128.42,
+   "metrics": {
+    "recall": 0.0,
+    "mrr": 0.0,
+    "ndcg": 0.0
+   },
+   "answer": null,
+   "faithfulness": null,
+   "trace_id": null
+  },
+  {
+   "id": "q016",
+   "difficulty": "single-hop",
+   "relevant": [
+    "auth-pg-hba-conf#c1"
+   ],
+   "retrieved": [
+    "auth-pg-hba-conf#c1",
+    "functions-srf#c12",
+    "release-16#c30",
+    "release-16#c31",
+    "view-pg-hba-file-rules#c0"
+   ],
+   "scores": [
+    0.767718,
+    0.760403,
+    0.745135,
+    0.744484,
+    0.733041
+   ],
+   "retrieval_ms": 131.15,
+   "metrics": {
+    "recall": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0
+   },
+   "answer": null,
+   "faithfulness": null,
+   "trace_id": null
+  },
+  {
+   "id": "q017",
+   "difficulty": "single-hop",
+   "relevant": [
+    "ddl-generated-columns#c0",
+    "ddl-generated-columns#c1"
+   ],
+   "retrieved": [
+    "logical-replication-restrictions#c2",
+    "sql-createtable#c3",
+    "sql-createtable#c1",
+    "sql-altertable#c3",
+    "datatype-character#c8"
+   ],
+   "scores": [
+    0.771912,
+    0.764775,
+    0.761959,
+    0.761835,
+    0.7615
+   ],
+   "retrieval_ms": 130.43,
+   "metrics": {
+    "recall": 0.0,
+    "mrr": 0.0,
+    "ndcg": 0.0
+   },
+   "answer": null,
+   "faithfulness": null,
+   "trace_id": null
+  },
+  {
+   "id": "q018",
+   "difficulty": "single-hop",
+   "relevant": [
+    "functions-uuid#c0"
+   ],
+   "retrieved": [
+    "functions-uuid#c0",
+    "uuid-ossp#c5",
+    "uuid-ossp#c1",
+    "uuid-ossp#c4",
+    "uuid-ossp#c2"
+   ],
+   "scores": [
+    0.776023,
+    0.771029,
+    0.752093,
+    0.751918,
+    0.750893
+   ],
+   "retrieval_ms": 136.13,
+   "metrics": {
+    "recall": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0
+   },
+   "answer": null,
+   "faithfulness": null,
+   "trace_id": null
+  },
+  {
+   "id": "q019",
+   "difficulty": "single-hop",
+   "relevant": [
+    "sql-prepare#c2",
+    "sql-prepare#c3"
+   ],
+   "retrieved": [
+    "protocol-flow#c41",
+    "protocol-flow#c45",
+    "sql-prepare#c3",
+    "logicaldecoding-output-plugin#c11",
+    "ecpg-connect#c6"
+   ],
+   "scores": [
+    0.765576,
+    0.765444,
+    0.747711,
+    0.740537,
+    0.733077
+   ],
+   "retrieval_ms": 156.16,
+   "metrics": {
+    "recall": 0.5,
+    "mrr": 0.3333333333333333,
+    "ndcg": 0.3065735963827292
+   },
+   "answer": null,
+   "faithfulness": null,
+   "trace_id": null
+  },
+  {
+   "id": "q020",
+   "difficulty": "single-hop",
+   "relevant": [
+    "dml-returning#c0",
+    "dml-returning#c2"
+   ],
+   "retrieved": [
+    "dml-returning#c2",
+    "plperl-builtins#c2",
+    "libpq-exec#c66",
+    "fdw-callbacks#c27",
+    "ecpg-errors#c30"
+   ],
+   "scores": [
+    0.782647,
+    0.779398,
+    0.752352,
+    0.741331,
+    0.73953
+   ],
+   "retrieval_ms": 131.06,
+   "metrics": {
+    "recall": 0.5,
+    "mrr": 1.0,
+    "ndcg": 0.6131471927654584
+   },
+   "answer": null,
+   "faithfulness": null,
+   "trace_id": null
+  },
+  {
+   "id": "q021",
+   "difficulty": "single-hop",
+   "relevant": [
+    "queries-with#c3",
+    "queries-with#c4"
+   ],
+   "retrieved": [
+    "sql-select#c16",
+    "queries-with#c3",
+    "queries-with#c7",
+    "sql-select#c20",
+    "sql-select#c0"
+   ],
+   "scores": [
+    0.844104,
+    0.809165,
+    0.804133,
+    0.796288,
+    0.793744
+   ],
+   "retrieval_ms": 131.04,
+   "metrics": {
+    "recall": 0.5,
+    "mrr": 0.5,
+    "ndcg": 0.38685280723454163
+   },
+   "answer": null,
+   "faithfulness": null,
+   "trace_id": null
+  },
+  {
+   "id": "q022",
+   "difficulty": "single-hop",
+   "relevant": [
+    "sql-refreshmaterializedview#c2"
+   ],
+   "retrieved": [
+    "sql-refreshmaterializedview#c5",
+    "sql-refreshmaterializedview#c0",
+    "release-16-2#c1",
+    "sql-refreshmaterializedview#c1",
+    "sql-commands#c18"
+   ],
+   "scores": [
+    0.855591,
+    0.827137,
+    0.803582,
+    0.79948,
+    0.761366
+   ],
+   "retrieval_ms": 130.26,
+   "metrics": {
+    "recall": 0.0,
+    "mrr": 0.0,
+    "ndcg": 0.0
+   },
+   "answer": null,
+   "faithfulness": null,
+   "trace_id": null
+  },
+  {
+   "id": "q023",
+   "difficulty": "single-hop",
+   "relevant": [
+    "sql-select#c79",
+    "sql-select#c80"
+   ],
+   "retrieved": [
+    "sql-select#c80",
+    "tutorial-select#c5",
+    "sql-select#c1",
+    "sql-select#c0",
+    "queries-limit#c2"
+   ],
+   "scores": [
+    0.775454,
+    0.755858,
+    0.751555,
+    0.743501,
+    0.731074
+   ],
+   "retrieval_ms": 130.96,
+   "metrics": {
+    "recall": 0.5,
+    "mrr": 1.0,
+    "ndcg": 0.6131471927654584
+   },
+   "answer": null,
+   "faithfulness": null,
+   "trace_id": null
+  },
+  {
+   "id": "q024",
+   "difficulty": "single-hop",
+   "relevant": [
+    "ddl-constraints#c46",
+    "ddl-constraints#c47"
+   ],
+   "retrieved": [
+    "ddl-partitioning#c81",
+    "ddl-constraints#c46",
+    "ddl-partitioning#c79",
+    "rangetypes#c33",
+    "sql-createtable#c71"
+   ],
+   "scores": [
+    0.818425,
+    0.805381,
+    0.802836,
+    0.802789,
+    0.797884
+   ],
+   "retrieval_ms": 123.29,
+   "metrics": {
+    "recall": 0.5,
+    "mrr": 0.5,
+    "ndcg": 0.38685280723454163
+   },
+   "answer": null,
+   "faithfulness": null,
+   "trace_id": null
+  },
+  {
+   "id": "q025",
+   "difficulty": "single-hop",
+   "relevant": [
+    "runtime-config-logging#c27",
+    "runtime-config-logging#c28"
+   ],
+   "retrieved": [
+    "runtime-config-logging#c28",
+    "using-explain#c17",
+    "auto-explain#c13",
+    "runtime-config-logging#c35",
+    "runtime-config-logging#c36"
+   ],
+   "scores": [
+    0.764361,
+    0.763277,
+    0.750336,
+    0.748793,
+    0.748105
+   ],
+   "retrieval_ms": 132.86,
+   "metrics": {
+    "recall": 0.5,
+    "mrr": 1.0,
+    "ndcg": 0.6131471927654584
+   },
+   "answer": null,
+   "faithfulness": null,
+   "trace_id": null
+  },
+  {
+   "id": "q026",
+   "difficulty": "single-hop",
+   "relevant": [
+    "functions-aggregate#c13",
+    "functions-aggregate#c14"
+   ],
+   "retrieved": [
+    "xml2#c18",
+    "tutorial-join#c10",
+    "functions-string#c35",
+    "functions-json#c39",
+    "functions-matching#c111"
+   ],
+   "scores": [
+    0.74821,
+    0.74534,
+    0.744928,
+    0.74146,
+    0.741259
+   ],
+   "retrieval_ms": 139.41,
+   "metrics": {
+    "recall": 0.0,
+    "mrr": 0.0,
+    "ndcg": 0.0
+   },
+   "answer": null,
+   "faithfulness": null,
+   "trace_id": null
+  },
+  {
+   "id": "q027",
+   "difficulty": "single-hop",
+   "relevant": [
+    "hot-standby#c0",
+    "hot-standby#c1"
+   ],
+   "retrieved": [
+    "runtime-config-replication#c40",
+    "hot-standby#c29",
+    "hot-standby#c0",
+    "hot-standby#c1",
+    "runtime-config-preset#c3"
+   ],
+   "scores": [
+    0.858674,
+    0.833513,
+    0.818949,
+    0.815705,
+    0.811855
+   ],
+   "retrieval_ms": 137.74,
+   "metrics": {
+    "recall": 1.0,
+    "mrr": 0.3333333333333333,
+    "ndcg": 0.5706417189553201
+   },
+   "answer": null,
+   "faithfulness": null,
+   "trace_id": null
+  },
+  {
+   "id": "q028",
+   "difficulty": "single-hop",
+   "relevant": [
+    "datatype-numeric#c28"
+   ],
+   "retrieved": [
+    "transaction-iso#c4",
+    "app-pgdump#c59",
+    "datatype-numeric#c28",
+    "datatype-numeric#c32",
+    "datatype-numeric#c0"
+   ],
+   "scores": [
+    0.738401,
+    0.733837,
+    0.732408,
+    0.730093,
+    0.729947
+   ],
+   "retrieval_ms": 128.21,
+   "metrics": {
+    "recall": 1.0,
+    "mrr": 0.3333333333333333,
+    "ndcg": 0.5
+   },
+   "answer": null,
+   "faithfulness": null,
+   "trace_id": null
+  },
+  {
+   "id": "q029",
+   "difficulty": "single-hop",
+   "relevant": [
+    "pgtrgm#c1"
+   ],
+   "retrieved": [
+    "pgtrgm#c3",
+    "pgtrgm#c0",
+    "gist-extensibility#c32",
+    "pgtrgm#c14",
+    "pgtrgm#c6"
+   ],
+   "scores": [
+    0.764417,
+    0.76371,
+    0.749261,
+    0.748928,
+    0.746282
+   ],
+   "retrieval_ms": 133.7,
+   "metrics": {
+    "recall": 0.0,
+    "mrr": 0.0,
+    "ndcg": 0.0
+   },
+   "answer": null,
+   "faithfulness": null,
+   "trace_id": null
+  },
+  {
+   "id": "q030",
+   "difficulty": "single-hop",
+   "relevant": [
+    "plpgsql-errors-and-messages#c1"
+   ],
+   "retrieved": [
+    "plpgsql-implementation#c8",
+    "plpgsql-statements#c20",
+    "plpgsql-control-structures#c46",
+    "plpgsql-statements#c48",
+    "plpgsql-overview#c4"
+   ],
+   "scores": [
+    0.83628,
+    0.821586,
+    0.819531,
+    0.816123,
+    0.812615
+   ],
+   "retrieval_ms": 132.74,
+   "metrics": {
+    "recall": 0.0,
+    "mrr": 0.0,
+    "ndcg": 0.0
+   },
+   "answer": null,
+   "faithfulness": null,
+   "trace_id": null
+  },
+  {
+   "id": "q031",
+   "difficulty": "single-hop",
+   "relevant": [
+    "sql-cluster#c0",
+    "sql-cluster#c1"
+   ],
+   "retrieved": [
+    "sql-cluster#c1",
+    "sql-cluster#c5",
+    "sql-cluster#c6",
+    "sql-cluster#c2",
+    "sql-cluster#c8"
+   ],
+   "scores": [
+    0.855166,
+    0.846168,
+    0.837804,
+    0.835049,
+    0.799768
+   ],
+   "retrieval_ms": 130.98,
+   "metrics": {
+    "recall": 0.5,
+    "mrr": 1.0,
+    "ndcg": 0.6131471927654584
+   },
+   "answer": null,
+   "faithfulness": null,
+   "trace_id": null
+  },
+  {
+   "id": "q032",
+   "difficulty": "single-hop",
+   "relevant": [
+    "datatype-numeric#c1",
+    "datatype-numeric#c2"
+   ],
+   "retrieved": [
+    "datatype-numeric#c0",
+    "datatype-numeric#c5",
+    "datatype-numeric#c2",
+    "datatype-numeric#c13",
+    "datatype-numeric#c20"
+   ],
+   "scores": [
+    0.796827,
+    0.779711,
+    0.763731,
+    0.759552,
+    0.752709
+   ],
+   "retrieval_ms": 128.5,
+   "metrics": {
+    "recall": 0.5,
+    "mrr": 0.3333333333333333,
+    "ndcg": 0.3065735963827292
+   },
+   "answer": null,
+   "faithfulness": null,
+   "trace_id": null
+  },
+  {
+   "id": "q033",
+   "difficulty": "single-hop",
+   "relevant": [
+    "sql-notify#c0",
+    "sql-notify#c1"
+   ],
+   "retrieved": [
+    "sql-notify#c6",
+    "sql-notify#c8",
+    "sql-notify#c0",
+    "sql-notify#c9",
+    "release-16-12#c11"
+   ],
+   "scores": [
+    0.805757,
+    0.795338,
+    0.786249,
+    0.778629,
+    0.776329
+   ],
+   "retrieval_ms": 140.81,
+   "metrics": {
+    "recall": 0.5,
+    "mrr": 0.3333333333333333,
+    "ndcg": 0.3065735963827292
+   },
+   "answer": null,
+   "faithfulness": null,
+   "trace_id": null
+  },
+  {
+   "id": "q034",
+   "difficulty": "single-hop",
+   "relevant": [
+    "runtime-config-client#c28"
+   ],
+   "retrieved": [
+    "transaction-iso#c48",
+    "runtime-config-client#c29",
+    "hot-standby#c34",
+    "protocol-flow#c91",
+    "transaction-iso#c49"
+   ],
+   "scores": [
+    0.810627,
+    0.775625,
+    0.767041,
+    0.753544,
+    0.753166
+   ],
+   "retrieval_ms": 142.65,
+   "metrics": {
+    "recall": 0.0,
+    "mrr": 0.0,
+    "ndcg": 0.0
+   },
+   "answer": null,
+   "faithfulness": null,
+   "trace_id": null
+  },
+  {
+   "id": "q035",
+   "difficulty": "single-hop",
+   "relevant": [
+    "explicit-locking#c28",
+    "explicit-locking#c29"
+   ],
+   "retrieved": [
+    "view-pg-locks#c1",
+    "explicit-locking#c30",
+    "view-pg-locks#c12",
+    "explicit-locking#c1",
+    "explicit-locking#c36"
+   ],
+   "scores": [
+    0.813567,
+    0.798336,
+    0.790249,
+    0.775377,
+    0.767905
+   ],
+   "retrieval_ms": 140.7,
+   "metrics": {
+    "recall": 0.0,
+    "mrr": 0.0,
+    "ndcg": 0.0
+   },
+   "answer": null,
+   "faithfulness": null,
+   "trace_id": null
+  },
+  {
+   "id": "q036",
+   "difficulty": "single-hop",
+   "relevant": [
+    "tutorial-window#c0"
+   ],
+   "retrieved": [
+    "functions-window#c8",
+    "tutorial-window#c13",
+    "functions-window#c1",
+    "sql-expressions#c47",
+    "sql-expressions#c30"
+   ],
+   "scores": [
+    0.857779,
+    0.849158,
+    0.848428,
+    0.848377,
+    0.836457
+   ],
+   "retrieval_ms": 135.96,
+   "metrics": {
+    "recall": 0.0,
+    "mrr": 0.0,
+    "ndcg": 0.0
+   },
+   "answer": null,
+   "faithfulness": null,
+   "trace_id": null
+  },
+  {
+   "id": "q037",
+   "difficulty": "single-hop",
+   "relevant": [
+    "queries-table-expressions#c37",
+    "queries-table-expressions#c38"
+   ],
+   "retrieved": [
+    "sql-update#c8",
+    "sql-values#c7",
+    "sql-update#c12",
+    "sql-select#c25",
+    "queries-table-expressions#c46"
+   ],
+   "scores": [
+    0.814999,
+    0.805673,
+    0.796636,
+    0.796574,
+    0.796467
+   ],
+   "retrieval_ms": 133.87,
+   "metrics": {
+    "recall": 0.0,
+    "mrr": 0.0,
+    "ndcg": 0.0
+   },
+   "answer": null,
+   "faithfulness": null,
+   "trace_id": null
+  },
+  {
+   "id": "q038",
+   "difficulty": "single-hop",
+   "relevant": [
+    "ddl-constraints#c9"
+   ],
+   "retrieved": [
+    "ddl-constraints#c9",
+    "ddl-constraints#c16",
+    "ddl-constraints#c17",
+    "ddl-constraints#c3",
+    "ddl-constraints#c5"
+   ],
+   "scores": [
+    0.82565,
+    0.806982,
+    0.775994,
+    0.767494,
+    0.76474
+   ],
+   "retrieval_ms": 130.02,
+   "metrics": {
+    "recall": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0
+   },
+   "answer": null,
+   "faithfulness": null,
+   "trace_id": null
+  },
+  {
+   "id": "q039",
+   "difficulty": "single-hop",
+   "relevant": [
+    "ddl-constraints#c36"
+   ],
+   "retrieved": [
+    "ddl-constraints#c36",
+    "ddl-priv#c9",
+    "ddl-constraints#c38",
+    "sql-createtable#c79",
+    "ddl-constraints#c37"
+   ],
+   "scores": [
+    0.836327,
+    0.824382,
+    0.823915,
+    0.816317,
+    0.808459
+   ],
+   "retrieval_ms": 133.67,
+   "metrics": {
+    "recall": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0
+   },
+   "answer": null,
+   "faithfulness": null,
+   "trace_id": null
+  },
+  {
+   "id": "q040",
+   "difficulty": "single-hop",
+   "relevant": [
+    "datatype-numeric#c2"
+   ],
+   "retrieved": [
+    "datatype-character#c8",
+    "wal-configuration#c19",
+    "datatype-numeric#c33",
+    "datatype-numeric#c32",
+    "limits#c2"
+   ],
+   "scores": [
+    0.825512,
+    0.784454,
+    0.779523,
+    0.77233,
+    0.772298
+   ],
+   "retrieval_ms": 129.09,
+   "metrics": {
+    "recall": 0.0,
+    "mrr": 0.0,
+    "ndcg": 0.0
+   },
+   "answer": null,
+   "faithfulness": null,
+   "trace_id": null
+  },
+  {
+   "id": "q041",
+   "difficulty": "multi-hop",
+   "relevant": [
+    "logical-replication-config#c0",
+    "runtime-config-wal#c0"
+   ],
+   "retrieved": [
+    "logical-replication-config#c0",
+    "runtime-config-replication#c17",
+    "app-pgresetwal#c8",
+    "runtime-config-wal#c3",
+    "logical-replication-quick-setup#c0"
+   ],
+   "scores": [
+    0.85133,
+    0.824336,
+    0.800358,
+    0.800096,
+    0.794924
+   ],
+   "retrieval_ms": 140.23,
+   "metrics": {
+    "recall": 0.5,
+    "mrr": 1.0,
+    "ndcg": 0.6131471927654584
+   },
+   "answer": null,
+   "faithfulness": null,
+   "trace_id": null
+  },
+  {
+   "id": "q042",
+   "difficulty": "multi-hop",
+   "relevant": [
+    "sql-createindex#c7",
+    "sql-createindex#c36"
+   ],
+   "retrieved": [
+    "populate#c13",
+    "sql-vacuum#c13",
+    "indexes-intro#c8",
+    "indexes-intro#c7",
+    "sql-createindex#c36"
+   ],
+   "scores": [
+    0.794367,
+    0.789062,
+    0.788576,
+    0.788284,
+    0.786005
+   ],
+   "retrieval_ms": 140.88,
+   "metrics": {
+    "recall": 0.5,
+    "mrr": 0.2,
+    "ndcg": 0.23719771276929622
+   },
+   "answer": null,
+   "faithfulness": null,
+   "trace_id": null
+  },
+  {
+   "id": "q043",
+   "difficulty": "multi-hop",
+   "relevant": [
+    "datatype-json#c2",
+    "datatype-json#c29"
+   ],
+   "retrieved": [
+    "datatype-json#c2",
+    "datatype-json#c4",
+    "datatype-json#c26",
+    "datatype-json#c1",
+    "datatype-json#c21"
+   ],
+   "scores": [
+    0.847033,
+    0.814701,
+    0.804988,
+    0.799582,
+    0.797055
+   ],
+   "retrieval_ms": 139.95,
+   "metrics": {
+    "recall": 0.5,
+    "mrr": 1.0,
+    "ndcg": 0.6131471927654584
+   },
+   "answer": null,
+   "faithfulness": null,
+   "trace_id": null
+  },
+  {
+   "id": "q044",
+   "difficulty": "multi-hop",
+   "relevant": [
+    "sql-truncate#c0",
+    "sql-truncate#c1"
+   ],
+   "retrieved": [
+    "routine-vacuuming#c14",
+    "routine-vacuuming#c13",
+    "ddl-partitioning#c23",
+    "dml-delete#c2",
+    "logicaldecoding-explanation#c6"
+   ],
+   "scores": [
+    0.790885,
+    0.7685,
+    0.760817,
+    0.752096,
+    0.751841
+   ],
+   "retrieval_ms": 142.41,
+   "metrics": {
+    "recall": 0.0,
+    "mrr": 0.0,
+    "ndcg": 0.0
+   },
+   "answer": null,
+   "faithfulness": null,
+   "trace_id": null
+  },
+  {
+   "id": "q045",
+   "difficulty": "multi-hop",
+   "relevant": [
+    "runtime-config-wal#c5",
+    "runtime-config-wal#c7"
+   ],
+   "retrieved": [
+    "runtime-config-wal#c5",
+    "runtime-config-wal#c20",
+    "runtime-config-wal#c6",
+    "runtime-config-wal#c7",
+    "creating-cluster#c19"
+   ],
+   "scores": [
+    0.830198,
+    0.799889,
+    0.785385,
+    0.779629,
+    0.747484
+   ],
+   "retrieval_ms": 146.32,
+   "metrics": {
+    "recall": 1.0,
+    "mrr": 1.0,
+    "ndcg": 0.8772153153380493
+   },
+   "answer": null,
+   "faithfulness": null,
+   "trace_id": null
+  },
+  {
+   "id": "q046",
+   "difficulty": "multi-hop",
+   "relevant": [
+    "transaction-iso#c7",
+    "sql-set-transaction#c0"
+   ],
+   "retrieved": [
+    "hot-standby#c57",
+    "transaction-iso#c6",
+    "applevel-consistency#c5",
+    "pgbench#c104",
+    "runtime-config-client#c16"
+   ],
+   "scores": [
+    0.824818,
+    0.81838,
+    0.795277,
+    0.787186,
+    0.785155
+   ],
+   "retrieval_ms": 132.31,
+   "metrics": {
+    "recall": 0.0,
+    "mrr": 0.0,
+    "ndcg": 0.0
+   },
+   "answer": null,
+   "faithfulness": null,
+   "trace_id": null
+  },
+  {
+   "id": "q047",
+   "difficulty": "multi-hop",
+   "relevant": [
+    "backup-dump#c5",
+    "app-pgbasebackup#c0"
+   ],
+   "retrieved": [
+    "app-pgbasebackup#c0",
+    "app-pgbasebackup#c1",
+    "continuous-archiving#c30",
+    "app-pgverifybackup#c13",
+    "app-pgbasebackup#c50"
+   ],
+   "scores": [
+    0.841113,
+    0.837068,
+    0.83041,
+    0.821522,
+    0.818221
+   ],
+   "retrieval_ms": 139.87,
+   "metrics": {
+    "recall": 0.5,
+    "mrr": 1.0,
+    "ndcg": 0.6131471927654584
+   },
+   "answer": null,
+   "faithfulness": null,
+   "trace_id": null
+  },
+  {
+   "id": "q048",
+   "difficulty": "multi-hop",
+   "relevant": [
+    "runtime-config-resource#c0",
+    "runtime-config-resource#c1"
+   ],
+   "retrieved": [
+    "runtime-config-resource#c2",
+    "runtime-config-resource#c1",
+    "runtime-config-resource#c52",
+    "runtime-config-resource#c0",
+    "server-start#c14"
+   ],
+   "scores": [
+    0.829714,
+    0.822455,
+    0.812113,
+    0.782242,
+    0.781294
+   ],
+   "retrieval_ms": 133.79,
+   "metrics": {
+    "recall": 1.0,
+    "mrr": 0.5,
+    "ndcg": 0.6509209298071326
+   },
+   "answer": null,
+   "faithfulness": null,
+   "trace_id": null
+  },
+  {
+   "id": "q049",
+   "difficulty": "multi-hop",
+   "relevant": [
+    "textsearch-indexes#c1",
+    "brin-intro#c0"
+   ],
+   "retrieved": [
+    "textsearch-indexes#c0",
+    "textsearch#c2",
+    "indexes-expressional#c4",
+    "sql#c9",
+    "indexes-intro#c1"
+   ],
+   "scores": [
+    0.822522,
+    0.821295,
+    0.800151,
+    0.790945,
+    0.788686
+   ],
+   "retrieval_ms": 139.21,
+   "metrics": {
+    "recall": 0.0,
+    "mrr": 0.0,
+    "ndcg": 0.0
+   },
+   "answer": null,
+   "faithfulness": null,
+   "trace_id": null
+  },
+  {
+   "id": "q050",
+   "difficulty": "multi-hop",
+   "relevant": [
+    "sql-analyze#c0",
+    "routine-vacuuming#c16"
+   ],
+   "retrieved": [
+    "using-explain#c70",
+    "using-explain#c61",
+    "glossary#c1",
+    "populate#c14",
+    "routine-vacuuming#c20"
+   ],
+   "scores": [
+    0.755212,
+    0.746546,
+    0.735958,
+    0.734735,
+    0.731841
+   ],
+   "retrieval_ms": 130.81,
+   "metrics": {
+    "recall": 0.0,
+    "mrr": 0.0,
+    "ndcg": 0.0
+   },
+   "answer": null,
+   "faithfulness": null,
+   "trace_id": null
+  },
+  {
+   "id": "q051",
+   "difficulty": "multi-hop",
+   "relevant": [
+    "functions-datetime#c69",
+    "functions-datetime#c70"
+   ],
+   "retrieved": [
+    "functions-datetime#c67",
+    "functions-datetime#c69",
+    "plpgsql-implementation#c24",
+    "xfunc-volatility#c4",
+    "sql-createfunction#c17"
+   ],
+   "scores": [
+    0.804911,
+    0.775007,
+    0.769981,
+    0.769192,
+    0.767724
+   ],
+   "retrieval_ms": 132.83,
+   "metrics": {
+    "recall": 0.5,
+    "mrr": 0.5,
+    "ndcg": 0.38685280723454163
+   },
+   "answer": null,
+   "faithfulness": null,
+   "trace_id": null
+  },
+  {
+   "id": "q052",
+   "difficulty": "multi-hop",
+   "relevant": [
+    "explicit-locking#c26",
+    "runtime-config-locks#c0"
+   ],
+   "retrieved": [
+    "explicit-locking#c26",
+    "explicit-locking#c23",
+    "explicit-locking#c28",
+    "explicit-locking#c27",
+    "logicaldecoding-synchronous#c3"
+   ],
+   "scores": [
+    0.877563,
+    0.859969,
+    0.844422,
+    0.839349,
+    0.816752
+   ],
+   "retrieval_ms": 147.96,
+   "metrics": {
+    "recall": 0.5,
+    "mrr": 1.0,
+    "ndcg": 0.6131471927654584
+   },
+   "answer": null,
+   "faithfulness": null,
+   "trace_id": null
+  },
+  {
+   "id": "q053",
+   "difficulty": "multi-hop",
+   "relevant": [
+    "sql-lock#c1",
+    "sql-lock#c8"
+   ],
+   "retrieved": [
+    "sql-lock#c0",
+    "sql-lock#c8",
+    "sql-lock#c7",
+    "explicit-locking#c11",
+    "runtime-config-developer#c21"
+   ],
+   "scores": [
+    0.824806,
+    0.82244,
+    0.817741,
+    0.806365,
+    0.785312
+   ],
+   "retrieval_ms": 142.19,
+   "metrics": {
+    "recall": 0.5,
+    "mrr": 0.5,
+    "ndcg": 0.38685280723454163
+   },
+   "answer": null,
+   "faithfulness": null,
+   "trace_id": null
+  },
+  {
+   "id": "q054",
+   "difficulty": "unanswerable",
+   "relevant": [],
+   "retrieved": [
+    "rowtypes#c2",
+    "sql-createforeigntable#c1",
+    "event-trigger-example#c3",
+    "sql-createdatabase#c0",
+    "sql-copy#c58"
+   ],
+   "scores": [
+    0.754963,
+    0.753989,
+    0.752753,
+    0.744704,
+    0.740869
+   ],
+   "retrieval_ms": 130.64,
+   "metrics": {
+    "recall": null,
+    "mrr": null,
+    "ndcg": null
+   },
+   "answer": null,
+   "faithfulness": null,
+   "trace_id": null
+  },
+  {
+   "id": "q055",
+   "difficulty": "unanswerable",
+   "relevant": [],
+   "retrieved": [
+    "install-make#c52",
+    "pgbench#c102",
+    "using-explain#c11",
+    "install-meson#c48",
+    "sql-explain#c24"
+   ],
+   "scores": [
+    0.741974,
+    0.731272,
+    0.728573,
+    0.722731,
+    0.719068
+   ],
+   "retrieval_ms": 141.9,
+   "metrics": {
+    "recall": null,
+    "mrr": null,
+    "ndcg": null
+   },
+   "answer": null,
+   "faithfulness": null,
+   "trace_id": null
+  },
+  {
+   "id": "q056",
+   "difficulty": "unanswerable",
+   "relevant": [],
+   "retrieved": [
+    "history#c7",
+    "history#c3",
+    "release-16#c0",
+    "extend-extensions#c53",
+    "plpgsql-control-structures#c53"
+   ],
+   "scores": [
+    0.778933,
+    0.761708,
+    0.759964,
+    0.757979,
+    0.756565
+   ],
+   "retrieval_ms": 129.65,
+   "metrics": {
+    "recall": null,
+    "mrr": null,
+    "ndcg": null
+   },
+   "answer": null,
+   "faithfulness": null,
+   "trace_id": null
+  },
+  {
+   "id": "q057",
+   "difficulty": "unanswerable",
+   "relevant": [],
+   "retrieved": [
+    "source-format#c3",
+    "color-which#c0",
+    "pgtestfsync#c3",
+    "app-dropuser#c5",
+    "source-format#c4"
+   ],
+   "scores": [
+    0.653093,
+    0.646006,
+    0.640859,
+    0.634318,
+    0.633694
+   ],
+   "retrieval_ms": 126.21,
+   "metrics": {
+    "recall": null,
+    "mrr": null,
+    "ndcg": null
+   },
+   "answer": null,
+   "faithfulness": null,
+   "trace_id": null
+  },
+  {
+   "id": "q058",
+   "difficulty": "unanswerable",
+   "relevant": [],
+   "retrieved": [
+    "runtime-config-wal#c21",
+    "wal-internals#c3",
+    "plperl-funcs#c20",
+    "pgwaldump#c0",
+    "continuous-archiving#c11"
+   ],
+   "scores": [
+    0.736652,
+    0.723974,
+    0.720518,
+    0.719504,
+    0.718691
+   ],
+   "retrieval_ms": 130.38,
+   "metrics": {
+    "recall": null,
+    "mrr": null,
+    "ndcg": null
+   },
+   "answer": null,
+   "faithfulness": null,
+   "trace_id": null
+  },
+  {
+   "id": "q059",
+   "difficulty": "unanswerable",
+   "relevant": [],
+   "retrieved": [
+    "pgbench#c104",
+    "runtime-config-connection#c3",
+    "regress-run#c5",
+    "pgbench#c101",
+    "runtime-config-resource#c57"
+   ],
+   "scores": [
+    0.761489,
+    0.746483,
+    0.738436,
+    0.73529,
+    0.729458
+   ],
+   "retrieval_ms": 138.69,
+   "metrics": {
+    "recall": null,
+    "mrr": null,
+    "ndcg": null
+   },
+   "answer": null,
+   "faithfulness": null,
+   "trace_id": null
+  },
+  {
+   "id": "q060",
+   "difficulty": "unanswerable",
+   "relevant": [],
+   "retrieved": [
+    "runtime-config-wal#c43",
+    "wal-configuration#c19",
+    "catalog-pg-largeobject#c2",
+    "wal-internals#c2",
+    "runtime-config-wal#c41"
+   ],
+   "scores": [
+    0.73852,
+    0.729241,
+    0.725207,
+    0.722989,
+    0.722371
+   ],
+   "retrieval_ms": 139.11,
+   "metrics": {
+    "recall": null,
+    "mrr": null,
+    "ndcg": null
+   },
+   "answer": null,
+   "faithfulness": null,
+   "trace_id": null
+  },
+  {
+   "id": "q061",
+   "difficulty": "unanswerable",
+   "relevant": [],
+   "retrieved": [
+    "pgbench#c47",
+    "pgbench#c104",
+    "pgbench#c4",
+    "pgbench#c85",
+    "pgstatstatements#c41"
+   ],
+   "scores": [
+    0.760592,
+    0.739374,
+    0.737867,
+    0.731432,
+    0.7278
+   ],
+   "retrieval_ms": 131.08,
+   "metrics": {
+    "recall": null,
+    "mrr": null,
+    "ndcg": null
+   },
+   "answer": null,
+   "faithfulness": null,
+   "trace_id": null
+  }
+ ]
+}
