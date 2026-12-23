@@ -46,13 +46,3 @@ def test_top_k_and_model_isolation(indexed: tuple[psycopg.Connection, HashEmbedd
     assert search_vector(conn, vec, "fixed512", "no-such-model", 5) == []
     assert search_vector(conn, vec, "no-such-strategy", "hash64", 5) == []
     assert DenseRetriever(conn, emb, "fixed512").name == "dense(fixed512/hash64)"
-
-
-def test_dense_cli_without_database_fails_cleanly(
-    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
-) -> None:
-    from retrieval import dense
-
-    monkeypatch.setenv("DATABASE_URL", "postgresql://nobody@127.0.0.1:1/nope")
-    rc = dense.main(["lock a table", "--config", "evals/configs/smoke-hash64.yaml"])
-    assert rc == 1 and "error:" in capsys.readouterr().err

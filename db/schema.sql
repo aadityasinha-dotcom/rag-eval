@@ -33,3 +33,19 @@ CREATE TABLE IF NOT EXISTS embeddings (
     PRIMARY KEY (strategy, chunk_id, model),
     FOREIGN KEY (strategy, chunk_id) REFERENCES chunks (strategy, chunk_id) ON DELETE CASCADE
 );
+
+-- Corpus statistics for BM25 (retrieval/sparse.py, sparse_scoring: bm25).
+-- Refreshed by ingest/index.py after every chunk upsert: document frequency
+-- per lexeme and the chunk count / mean length per strategy. Derived data;
+-- rebuildable from chunks at any time.
+CREATE TABLE IF NOT EXISTS lexeme_df (
+    strategy   text NOT NULL,
+    lexeme     text NOT NULL,
+    df         integer NOT NULL,       -- chunks containing the lexeme
+    PRIMARY KEY (strategy, lexeme)
+);
+CREATE TABLE IF NOT EXISTS strategy_stats (
+    strategy   text PRIMARY KEY,
+    n_chunks   integer NOT NULL,
+    avg_len    double precision NOT NULL   -- mean length(tsv): distinct lexemes per chunk
+);

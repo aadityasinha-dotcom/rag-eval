@@ -35,8 +35,8 @@ golden-freeze:    ## record cited chunks' text hashes (drift check); FORCE=1 to 
 index:            ## ingest corpus per config: make index CONFIG=evals/configs/baseline.yaml
 	$(UV) run python -m ingest.index $(CONFIG)
 
-search:           ## dense top-k for a query: make search Q="lock a table" [CONFIG=...]
-	$(UV) run python -m retrieval.dense "$(Q)" --config $(or $(CONFIG),evals/configs/baseline.yaml)
+search:           ## top-k for a query with a config's retriever: make search Q="lock a table" [CONFIG=...]
+	$(UV) run python -m retrieval.search "$(Q)" --config $(or $(CONFIG),evals/configs/baseline.yaml)
 
 eval:             ## make eval CONFIG=evals/configs/baseline.yaml [GENERATE=1] [FAITHFULNESS=1]
 	$(UV) run python -m evals.run $(CONFIG) $(if $(GENERATE),--generate,) $(if $(FAITHFULNESS),--faithfulness,)

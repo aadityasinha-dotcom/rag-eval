@@ -1,0 +1,13 @@
+# One variable changed from baseline-local.yaml: retrieval dense -> hybrid.
+# Keyless: the only embedder involved is the local bge-small-en-v1.5.
+name: hybrid-local
+chunking: fixed512
+embedding: bge-small-en-v1.5
+retrieval: hybrid
+top_k: 5
+candidates: 20
+rrf_k: 60
+rerank: null
+generation: claude-opus-5-5
+prompt: v1
+judge: claude-sonnet-4-6

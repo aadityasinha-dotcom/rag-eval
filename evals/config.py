@@ -3,8 +3,11 @@
     name: baseline
     chunking: fixed512              # key in ingest.chunk.STRATEGIES
     embedding: text-embedding-3-small   # key in ingest.embed.EMBEDDERS
-    retrieval: dense                # dense | sparse | hybrid (later)
+    retrieval: dense                # dense | sparse | hybrid
     top_k: 5
+    sparse_scoring: ts_rank_cd      # sparse/hybrid only: ts_rank_cd | bm25
+    candidates: 20                  # hybrid only: hits taken from each side before fusion
+    rrf_k: 60                       # hybrid only: reciprocal-rank-fusion constant
     rerank: null                    # reranker name (later phase)
     generation: claude-opus-5-5     # answer model, used only with run.py --generate
     prompt: v1                      # key in generation.prompts.PROMPTS
@@ -33,6 +36,9 @@ class RunConfig:
     embedding: str = "text-embedding-3-small"
     retrieval: str = "dense"
     top_k: int = 5
+    sparse_scoring: str = "ts_rank_cd"
+    candidates: int = 20
+    rrf_k: int = 60
     rerank: str | None = None
     generation: str = "claude-opus-5-5"
     prompt: str = "v1"
@@ -58,6 +64,14 @@ def load_config(path: Path) -> RunConfig:
         raise ValueError(f"{path}: retrieval {cfg.retrieval!r} not in {RETRIEVALS}")
     if not isinstance(cfg.top_k, int) or cfg.top_k < 1:
         raise ValueError(f"{path}: top_k must be a positive integer")
+    from retrieval.sparse import SCORINGS  # local import: retrieval depends on evals.config
+
+    if cfg.sparse_scoring not in SCORINGS:
+        raise ValueError(f"{path}: sparse_scoring {cfg.sparse_scoring!r} not in {SCORINGS}")
+    if not isinstance(cfg.candidates, int) or cfg.candidates < 1:
+        raise ValueError(f"{path}: candidates must be a positive integer")
+    if not isinstance(cfg.rrf_k, int) or cfg.rrf_k < 0:
+        raise ValueError(f"{path}: rrf_k must be a non-negative integer")
     from generation.prompts import PROMPTS  # local import: generation depends on retrieval
 
     if cfg.prompt not in PROMPTS:

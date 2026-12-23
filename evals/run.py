@@ -219,6 +219,17 @@ def _fmt_faith(res: RunResult) -> str:
     return BLANK if mean is None else f"{mean:.3f} (n={n})"
 
 
+def _fmt_retrieval(cfg: RunConfig) -> str:
+    """`sparse`, `sparse/bm25`, `hybrid/bm25 + <reranker>`: the scorer is shown only when
+    it is not the ts_rank_cd default the first sparse/hybrid rows used."""
+    s = cfg.retrieval
+    if cfg.retrieval != "dense" and cfg.sparse_scoring != "ts_rank_cd":
+        s += f"/{cfg.sparse_scoring}"
+    if cfg.rerank:
+        s += f" + {cfg.rerank}"
+    return s
+
+
 def results_row(res: RunResult, run_file: Path | None, results_md: Path = RESULTS_MD) -> str:
     agg = res.retrieval_scores
     p50, p95 = res.latency_percentiles()
@@ -229,7 +240,7 @@ def results_row(res: RunResult, run_file: Path | None, results_md: Path = RESULT
         run_link = f"[{run_file.name}]({Path(rel).as_posix()})"
     return (
         f"| {res.started_utc[:10]} | {cfg.name} | {cfg.chunking} | {cfg.embedding} | "
-        f"{cfg.retrieval}{' + ' + cfg.rerank if cfg.rerank else ''} | {cfg.top_k} | "
+        f"{_fmt_retrieval(cfg)} | {cfg.top_k} | "
         f"{agg.scored}/{agg.skipped} | {_fmt(agg.recall)} | {_fmt(agg.mrr)} | {_fmt(agg.ndcg)} | "
         f"{_fmt_faith(res)} | {_fmt(res.abstain_accuracy(), 2)} | {p50:.0f}/{p95:.0f} | {BLANK} | "
         f"{res.commit or BLANK} | {run_link} |\n"

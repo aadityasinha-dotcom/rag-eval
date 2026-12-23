@@ -149,3 +149,45 @@ labelled with its embedder, not a proxy for the `text-embedding-3-small`
 baseline; when that key arrives the two rows are a free embedder comparison
 with everything else held fixed. Queries and passages are embedded the same
 way (no instruction prefix); bge v1.5 documents that as acceptable.
+
+## Sparse and hybrid (first ablation)
+
+Four rows, one variable each, all keyless (bge-small-en-v1.5 on the dense
+side). The sparse side is Postgres full-text search over the generated
+`tsv` column; the query is `plainto_tsquery` with its `&` rewritten to `|`,
+because AND semantics return nothing for most natural-language questions.
+
+**`sparse` / `hybrid` rows use `ts_rank_cd`.** Postgres' built-in rank has no
+inverse document frequency: in "Is serial a real data type?" the words
+`type`, `data`, `real` and `serial` weigh the same, so chunks dense in common
+words win. The run files show it: the right page is in the top 5 for 24/53
+queries, against 47/53 for dense. Fusing that into dense (RRF, k=60, 20
+candidates a side) pulled dense down, not up.
+
+**`sparse/bm25` and `hybrid/bm25` rows use Okapi BM25 in SQL** (k1=1.2,
+b=0.75). `ingest/index.py` refreshes `lexeme_df` (document frequency per
+lexeme, via `ts_stat`) and `strategy_stats` (chunk count, mean length) after
+every chunk upsert; the query unnests each candidate chunk's tsvector for the
+query lexemes and sums the standard term formula. Document length is the
+chunk's distinct-lexeme count, the same measure as the mean, so normalisation
+is self-consistent. A new `sparse_scoring` config key selects the scorer;
+the results column shows it only when it is not the `ts_rank_cd` default the
+first two rows used.
+
+Why RRF and not a weighted score sum: cosine similarity and BM25 are on
+unrelated scales, and any linear mix would be a tuned constant pretending to
+be a method. RRF uses ranks only; its one constant is the paper's.
+
+What the rows say so far: BM25 alone is within a few points of dense, and
+hybrid with BM25 is the first config to beat the baseline on every retrieval
+metric. The per-query picture is modest, a handful of queries each way, so
+the gain should be read as "does not hurt, helps on identifier-heavy
+questions" rather than a step change. The dominant failure from the baseline
+analysis (right page, wrong chunk) is untouched, which is what reranking
+and section-aware chunking are for.
+
+Latency: BM25 costs about 60 ms more than `ts_rank_cd` per query because it
+unnests every candidate's tsvector; with OR semantics a question with common
+words has thousands of candidates. Still well under the dense query's CPU
+embedding time. Acceptable for an eval harness; the `/query` phase can
+revisit it.

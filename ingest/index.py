@@ -1,4 +1,4 @@
-"""Index the corpus for a config: chunks + tsvector + embeddings into Postgres.
+"""Index the corpus for a config: chunks + tsvector + BM25 stats + embeddings into Postgres.
 
     python -m ingest.index evals/configs/baseline.yaml [--corpus DIR] [--no-cache]
 
@@ -19,6 +19,7 @@ from pathlib import Path
 
 import psycopg
 from pgvector import Vector
+from psycopg import sql
 
 from evals.config import RunConfig, load_config
 from ingest import db
@@ -37,6 +38,30 @@ class IndexStats:
     chunks_deleted: int
     embedded: int  # vectors computed or refreshed this run
     seconds: float
+
+
+def refresh_lexeme_stats(conn: psycopg.Connection, strategy: str) -> None:
+    """Rebuild per-lexeme document frequency and per-strategy chunk count / mean
+    length from the tsvector column. Full rebuild each time: ts_stat over ~16k
+    rows takes about a second, and incremental maintenance is not worth bugs."""
+    cur = conn.cursor()
+    cur.execute("DELETE FROM lexeme_df WHERE strategy = %s", (strategy,))
+    # ts_stat takes the inner query as a string, so the strategy is spliced as a literal.
+    inner = sql.SQL("SELECT tsv FROM chunks WHERE strategy = {}").format(sql.Literal(strategy))
+    cur.execute(
+        sql.SQL(
+            "INSERT INTO lexeme_df (strategy, lexeme, df) SELECT {}, word, ndoc FROM ts_stat({})"
+        ).format(sql.Literal(strategy), sql.Literal(inner.as_string(conn)))
+    )
+    cur.execute(
+        """
+        INSERT INTO strategy_stats (strategy, n_chunks, avg_len)
+        SELECT %(s)s, count(*), coalesce(avg(length(tsv)), 0) FROM chunks WHERE strategy = %(s)s
+        ON CONFLICT (strategy) DO UPDATE
+           SET n_chunks = EXCLUDED.n_chunks, avg_len = EXCLUDED.avg_len
+        """,
+        {"s": strategy},
+    )
 
 
 def index_corpus(
@@ -74,6 +99,7 @@ def index_corpus(
             (strategy.name, [c.chunk_id for c in chunks]),
         )
         deleted = cur.rowcount
+        refresh_lexeme_stats(conn, strategy.name)
 
         cur.execute(
             """

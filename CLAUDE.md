@@ -14,9 +14,10 @@ fully without either of them present.
 
 ## Current phase
 
-Golden set + baseline. In scope: the hand-labeled eval set, the dumbest
-working retrieval pipeline, and the harness that scores it. Not in scope yet:
-hybrid search, reranking, the LangGraph corrective loop, or the API.
+Ablations. The golden set, the baseline and the harness exist, and
+`docs/results.md` has its first rows (dense, sparse, hybrid; ts_rank_cd and
+BM25). Next, in order: reranking, section-aware chunking, the LangGraph
+corrective loop. Not in scope yet: the API, any UI.
 
 ## Non-negotiable design rules
 
@@ -106,7 +107,7 @@ make grep Q=        # chunk ids whose text matches a phrase (for finding ids)
 make golden-check   # validate golden.jsonl: shape, ids exist, cited text unchanged
 make golden-freeze  # record cited chunks' text hashes after labelling (FORCE=1 to accept drift)
 make index CONFIG=  # ingest corpus with a chunking strategy
-make search Q=      # dense top-k for one query (sanity check, not a metric)
+make search Q=      # top-k for one query with a config's retriever (sanity check, not a metric)
 make eval CONFIG=   # run golden set, append row to results.md
 make misses         # per-query retrieval misses from the newest run file
 make lint           # ruff + mypy
@@ -132,5 +133,5 @@ chunking → LangGraph loop, each as its own config and its own row.
 
 ## Out of scope for now
 
-Hybrid search, reranking, the corrective loop, the API, any UI, prompt
-versioning, alternative embedding models.
+Reranking, the corrective loop, the API, any UI, prompt versioning beyond
+v1, alternative embedding models beyond the local keyless one.

@@ -34,7 +34,10 @@ corpus/*.html  ──parse──▶  ParsedDoc  ──chunk──▶  Chunk (id 
   incrementally; unchanged text is never re-embedded. Embedding model is a
   config field (`text-embedding-3-small` baseline).
 - **Retrieval:** `retrieval/dense.py` is one SQL statement: exact cosine
-  top-k via pgvector. Sparse, hybrid and reranking come later as configs.
+  top-k via pgvector. `retrieval/sparse.py` is full-text search over the
+  tsvector column (`ts_rank_cd` or BM25 in SQL, chosen by `sparse_scoring`);
+  `retrieval/hybrid.py` fuses the two by reciprocal rank. Reranking comes
+  later as a config.
 - **Generation:** `generation/answer.py` stuffs the top-k chunks into a
   versioned prompt (`generation/prompts.py`) and asks Claude for a cited
   answer, abstaining when the context does not contain one.
@@ -105,8 +108,8 @@ points to. `golden-check` catches this against the hashes recorded by
 ## Adding a variant
 
 1. Copy `evals/configs/baseline.yaml`, change exactly one thing
-   (`chunking`, `embedding`, `retrieval`, `rerank`, `top_k`, `generation`,
-   `prompt`), give it a `name`.
+   (`chunking`, `embedding`, `retrieval`, `sparse_scoring`, `candidates`,
+   `rrf_k`, `rerank`, `top_k`, `generation`, `prompt`), give it a `name`.
 2. `make index CONFIG=...` if chunking or embedding changed.
 3. `make eval CONFIG=...` appends the row. `docs/results.md` is never edited
    by hand; a config that has not been run has no row.
