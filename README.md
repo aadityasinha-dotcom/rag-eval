@@ -36,8 +36,9 @@ corpus/*.html  ──parse──▶  ParsedDoc  ──chunk──▶  Chunk (id 
 - **Retrieval:** `retrieval/dense.py` is one SQL statement: exact cosine
   top-k via pgvector. `retrieval/sparse.py` is full-text search over the
   tsvector column (`ts_rank_cd` or BM25 in SQL, chosen by `sparse_scoring`);
-  `retrieval/hybrid.py` fuses the two by reciprocal rank. Reranking comes
-  later as a config.
+  `retrieval/hybrid.py` fuses the two by reciprocal rank; `retrieval/rerank.py`
+  rescores a candidate pool with a local cross-encoder (`rerank:` in the
+  config).
 - **Generation:** `generation/answer.py` stuffs the top-k chunks into a
   versioned prompt (`generation/prompts.py`) and asks Claude for a cited
   answer, abstaining when the context does not contain one.

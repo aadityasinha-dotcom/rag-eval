@@ -1,0 +1,14 @@
+# One variable changed from hybrid-bm25-local.yaml: rerank null -> bge-reranker-v2-m3.
+# The cross-encoder rescores the 20 fused candidates; top_k stays 5.
+name: hybrid-bm25-rerank-local
+chunking: fixed512
+embedding: bge-small-en-v1.5
+retrieval: hybrid
+sparse_scoring: bm25
+top_k: 5
+candidates: 20
+rrf_k: 60
+rerank: bge-reranker-v2-m3
+generation: claude-opus-5-5
+prompt: v1
+judge: claude-sonnet-4-6

@@ -191,3 +191,33 @@ unnests every candidate's tsvector; with OR semantics a question with common
 words has thousands of candidates. Still well under the dense query's CPU
 embedding time. Acceptable for an eval harness; the `/query` phase can
 revisit it.
+
+## Reranking (cross-encoder)
+
+`rerank: bge-reranker-v2-m3` wraps whatever first stage the config names:
+the base retriever returns `candidates` hits (20), the cross-encoder scores
+every (query, chunk) pair, and the top `top_k` by that score is the result.
+Two rows, one variable each: `dense-rerank-local` adds the reranker to the
+dense baseline, `hybrid-bm25-rerank-local` adds it to the best hybrid.
+
+Why this is the right lever for the baseline's failure: after the first row,
+35 of 41 non-hits had the right page in the top 5 but the wrong chunk of it.
+A bi-encoder scores a chunk by vector proximity to the question and cannot
+tell two neighbouring windows of the same page apart; a cross-encoder reads
+question and chunk together and can. A wider pool (20, not 5) is what lets
+a chunk the first stage ranked 9th reach the top 5.
+
+Model choice follows the CLAUDE.md stack: `BAAI/bge-reranker-v2-m3`, run as a
+local ONNX model through fastembed (same `local` extra as the embedder, no
+key, no service). It is a 568M-parameter model, 2.3 GB on disk, and on CPU it
+dominates query latency; the `retrieval p50/p95` column records that
+honestly. `bge-reranker-v2-m3-int8` and `ms-marco-MiniLM-L-6-v2` are
+registered as cheaper alternatives for a later latency/quality row. Scores
+are cached in sqlite by (model, query, chunk text), so re-running a config
+over an unchanged index is free; the first run pays once per pair.
+
+What reranking cannot fix: a relevant chunk that the first stage did not put
+in the pool. The six queries where no retriever found the page at all stay
+missed; recall@5 is bounded above by recall@20 of the stage below. That bound
+is itself a useful number to read off the run files when deciding whether a
+wider pool or a better first stage is the next variable.

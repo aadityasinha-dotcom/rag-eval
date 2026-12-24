@@ -15,9 +15,9 @@ fully without either of them present.
 ## Current phase
 
 Ablations. The golden set, the baseline and the harness exist, and
-`docs/results.md` has its first rows (dense, sparse, hybrid; ts_rank_cd and
-BM25). Next, in order: reranking, section-aware chunking, the LangGraph
-corrective loop. Not in scope yet: the API, any UI.
+`docs/results.md` has rows for dense, sparse, hybrid (ts_rank_cd and BM25)
+and cross-encoder reranking. Next, in order: section-aware chunking, the
+LangGraph corrective loop. Not in scope yet: the API, any UI.
 
 ## Non-negotiable design rules
 
@@ -133,5 +133,5 @@ chunking → LangGraph loop, each as its own config and its own row.
 
 ## Out of scope for now
 
-Reranking, the corrective loop, the API, any UI, prompt versioning beyond
-v1, alternative embedding models beyond the local keyless one.
+The corrective loop, the API, any UI, prompt versioning beyond v1,
+alternative embedding models beyond the local keyless one.
