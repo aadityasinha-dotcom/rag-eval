@@ -15,9 +15,10 @@ fully without either of them present.
 ## Current phase
 
 Ablations. The golden set, the baseline and the harness exist, and
-`docs/results.md` has rows for dense, sparse, hybrid (ts_rank_cd and BM25)
-and cross-encoder reranking. Next, in order: section-aware chunking, the
-LangGraph corrective loop. Not in scope yet: the API, any UI.
+`docs/results.md` has rows for dense, sparse, hybrid (ts_rank_cd and BM25),
+cross-encoder reranking and section-aware chunking (sections512, golden set
+re-labelled for it). Next: the LangGraph corrective loop. Not in scope yet:
+the API, any UI.
 
 ## Non-negotiable design rules
 
@@ -82,11 +83,18 @@ docs/
 ## Golden set format
 
 ```jsonl
-{"id": "q001", "question": "...", "answer": "...", "relevant_chunk_ids": ["doc3#c12", "doc3#c13"], "difficulty": "single-hop"}
+{"id": "q001", "question": "...", "answer": "...", "relevant_chunk_ids": ["doc3#c12", "doc3#c13"], "difficulty": "single-hop", "relevant_chunk_ids_by_strategy": {"sections512": ["doc3#c7"]}}
 ```
 
 Aim for 50–100 entries. Mix single-hop, multi-hop, and a few that the corpus
 cannot answer (to measure refusal / hallucination).
+
+`relevant_chunk_ids` are ids under the base chunking (fixed512). Every other
+chunking an entry is labelled for has its own list under
+`relevant_chunk_ids_by_strategy`, and its own lock file
+(`golden.<strategy>.lock.json`). `make golden-relabel TO=<strategy>` lists the
+new chunks overlapping the old labels with their text; the labeller picks,
+`make golden-relabel-apply` writes, `make golden-freeze STRATEGY=` locks.
 
 ## Metrics
 
@@ -106,6 +114,7 @@ make chunks DOC=    # print a doc's chunks with ids (for writing golden.jsonl)
 make grep Q=        # chunk ids whose text matches a phrase (for finding ids)
 make golden-check   # validate golden.jsonl: shape, ids exist, cited text unchanged
 make golden-freeze  # record cited chunks' text hashes after labelling (FORCE=1 to accept drift)
+make golden-relabel TO=   # candidates for labelling under another chunking (then -apply)
 make index CONFIG=  # ingest corpus with a chunking strategy
 make search Q=      # top-k for one query with a config's retriever (sanity check, not a metric)
 make eval CONFIG=   # run golden set, append row to results.md

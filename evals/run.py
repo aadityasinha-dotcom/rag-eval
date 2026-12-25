@@ -171,11 +171,11 @@ def run(
         q = QueryResult(
             id=e.id,
             difficulty=e.difficulty,
-            relevant=list(e.relevant_chunk_ids),
+            relevant=list(e.relevant_for(config.chunking)),
             retrieved=retrieved,
             scores=[round(h.score, 6) for h in hits],
             retrieval_ms=round(ms, 2),
-            metrics=score_query(retrieved, e.relevant_chunk_ids, config.top_k),
+            metrics=score_query(retrieved, e.relevant_for(config.chunking), config.top_k),
             trace_id=instrument.current_trace_id(),
         )
         for metric, value in (

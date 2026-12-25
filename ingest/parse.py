@@ -12,6 +12,11 @@ removed, as a POSIX path: corpus/sql-createtable.html -> "sql-createtable".
 HTML goes through DocBookHtmlReader below rather than LlamaIndex's HTMLTagReader:
 the PostgreSQL pages are DocBook output (`<div class="sect1">`), contain no
 `<section>` tags, and HTMLTagReader would therefore return no text at all.
+
+Besides the text, the reader records where each heading (h1-h6) starts as a
+character offset into that text, with its level. Section-aware chunking uses
+those offsets; the text itself is identical with or without them, so chunk
+ids and hashes of text-only strategies such as fixed512 are unaffected.
 """
 
 from __future__ import annotations
@@ -47,6 +52,11 @@ _BLOCK_TAGS = [
     *("table", "thead", "tbody", "tr", "th", "td", "caption"),
 ]
 _BLANK_RUN = re.compile(r"\n{3,}")
+# Private-use character marking where a heading starts, followed by its level digit.
+# Not whitespace, so it survives per-line stripping; removed before the text is returned.
+_HEADING_MARK = "\ue000"
+_HEADING_RX = re.compile(_HEADING_MARK + r"([1-6])")
+_HEADING_TAGS = ("h1", "h2", "h3", "h4", "h5", "h6")
 
 
 class DocBookHtmlReader(BaseReader):
@@ -73,12 +83,41 @@ class DocBookHtmlReader(BaseReader):
         for node in root.find_all(_BLOCK_TAGS):
             node.insert_before("\n")
             node.insert_after("\n")
+        for node in root.find_all(_HEADING_TAGS):
+            node.insert_before(_HEADING_MARK + node.name[1])  # lands at the start of its line
         text = root.get_text("").replace("\xa0", " ")
         lines = [ln.strip() for ln in text.splitlines()]
         text = _BLANK_RUN.sub("\n\n", "\n".join(lines)).strip()
-        metadata: dict[str, Any] = {"file_path": str(file)}
+        text, sections = strip_heading_marks(text)
+        metadata: dict[str, Any] = {"file_path": str(file), "sections": sections}
         metadata.update(extra_info or {})
         return [Document(text=text, metadata=metadata)]
+
+
+def strip_heading_marks(marked: str) -> tuple[str, list[list[int]]]:
+    """Remove heading marks, returning the clean text and [offset, level] per heading,
+    offsets into the clean text. A mark left stranded on its own line (a heading with no
+    text, which DocBook never emits) is still removed."""
+    out: list[str] = []
+    sections: list[list[int]] = []
+    pos = 0
+    length = 0
+    for m in _HEADING_RX.finditer(marked):
+        piece = marked[pos : m.start()]
+        out.append(piece)
+        length += len(piece)
+        sections.append([length, int(m.group(1))])
+        pos = m.end()
+    out.append(marked[pos:])
+    text = "".join(out)
+    # a mark can sit before leading whitespace that strip() would have removed: re-strip
+    lead = len(text) - len(text.lstrip())
+    if lead:
+        text = text.lstrip()
+        sections = [[max(0, o - lead), lvl] for o, lvl in sections]
+    text = text.rstrip()
+    sections = [[o, lvl] for o, lvl in sections if o <= len(text)]
+    return text, sections
 
 
 FILE_EXTRACTOR: dict[str, BaseReader] = {
@@ -92,6 +131,8 @@ class ParsedDoc:
     doc_id: str
     path: Path
     text: str
+    # (offset, level) of each heading in `text`, ascending; empty for formats without headings
+    sections: tuple[tuple[int, int], ...] = ()
 
 
 def doc_id_for(path: Path, corpus_root: Path) -> str:
@@ -119,22 +160,36 @@ def normalize_text(text: str) -> str:
     return text.replace("\r\n", "\n").replace("\r", "\n").strip()
 
 
-def _group_by_file(documents: list) -> dict[str, list[str]]:  # type: ignore[type-arg]
-    by_path: dict[str, list[str]] = {}
+def _group_by_file(documents: list) -> dict[str, list[Any]]:  # type: ignore[type-arg]
+    by_path: dict[str, list[Any]] = {}
     for d in documents:
-        by_path.setdefault(d.metadata["file_path"], []).append(d.text)
+        by_path.setdefault(d.metadata["file_path"], []).append(d)
     return by_path
 
 
-def _to_parsed(by_path: dict[str, list[str]], corpus_root: Path) -> list[ParsedDoc]:
-    out = [
-        ParsedDoc(
-            doc_id=doc_id_for(Path(fp), corpus_root),
-            path=Path(fp).resolve(),
-            text=normalize_text("\n\n".join(parts)),
+def _to_parsed(by_path: dict[str, list[Any]], corpus_root: Path) -> list[ParsedDoc]:
+    out: list[ParsedDoc] = []
+    for fp, parts in by_path.items():
+        joined = "\n\n".join(d.text for d in parts)
+        text = normalize_text(joined)
+        sections: tuple[tuple[int, int], ...] = ()
+        if len(parts) == 1 and parts[0].metadata.get("sections"):
+            # the reader's offsets are into its own stripped text; normalize_text only
+            # touches \r and outer whitespace, so correct for any leading strip
+            lead = len(joined) - len(joined.lstrip())
+            sections = tuple(
+                (max(0, o - lead), lvl)
+                for o, lvl in parts[0].metadata["sections"]
+                if o - lead <= len(text)
+            )
+        out.append(
+            ParsedDoc(
+                doc_id=doc_id_for(Path(fp), corpus_root),
+                path=Path(fp).resolve(),
+                text=text,
+                sections=sections,
+            )
         )
-        for fp, parts in by_path.items()
-    ]
     out.sort(key=lambda d: d.doc_id)
     return out
 
@@ -185,7 +240,15 @@ def load_corpus(corpus_root: Path = DEFAULT_CORPUS, cache: bool = True) -> list[
     cache_file = CACHE_DIR / f"parsed-{_cache_key(corpus_root, files)}.json"
     if cache and cache_file.is_file():
         rows = json.loads(cache_file.read_text(encoding="utf-8"))
-        return [ParsedDoc(r["doc_id"], Path(r["path"]), r["text"]) for r in rows]
+        return [
+            ParsedDoc(
+                r["doc_id"],
+                Path(r["path"]),
+                r["text"],
+                tuple((int(o), int(lvl)) for o, lvl in r.get("sections", ())),
+            )
+            for r in rows
+        ]
     docs = _parse_corpus(corpus_root)
     if cache:
         CACHE_DIR.mkdir(exist_ok=True)

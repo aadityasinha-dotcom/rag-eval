@@ -92,3 +92,45 @@ def test_cli_list_and_errors(capsys: pytest.CaptureFixture[str]) -> None:
     assert out.splitlines()[0].startswith("doc1\t")
     assert chunk_cli.main(["--show", "nope", "--corpus", str(FIXTURES)]) == 1
     assert "no corpus file" in capsys.readouterr().err
+
+
+# ------------------------------------------------------------- section offsets
+
+
+def test_docbook_headings_are_recorded_as_offsets_without_changing_text() -> None:
+    doc = load_doc("sql-lock", FIXTURES)
+    assert doc.sections, "fixture page has h2 headings"
+    assert doc.sections[0] == (0, 2)  # page title starts the text
+    for offset, level in doc.sections:
+        assert level == 2
+        assert offset == 0 or doc.text[offset - 1] == "\n", "a heading starts its line"
+    headings = [doc.text[o:].split("\n", 1)[0] for o, _ in doc.sections]
+    assert headings[0] == "LOCK" and "Description" in headings
+    assert "\ue000" not in doc.text  # the internal mark never leaks
+    plain = [d for d in load_corpus(FIXTURES) if d.doc_id == "doc1"][0]
+    assert plain.sections == ()  # formats without headings
+
+
+def test_heading_mark_stripping_hand_examples() -> None:
+    from ingest.parse import strip_heading_marks
+
+    assert strip_heading_marks("\ue0002Title\n\nbody\n\n\ue0003Sub\n\nmore") == (
+        "Title\n\nbody\n\nSub\n\nmore",
+        [[0, 2], [13, 3]],
+    )
+    assert strip_heading_marks("no marks") == ("no marks", [])
+    # a mark before leading whitespace: offsets follow the re-stripped text
+    assert strip_heading_marks("\ue0002  X\n\nY") == ("X\n\nY", [[0, 2]])
+
+
+def test_sections_survive_the_parse_cache(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    from ingest import parse
+
+    monkeypatch.setattr(parse, "CACHE_DIR", tmp_path)
+    first = load_corpus(FIXTURES)
+    second = load_corpus(FIXTURES)  # served from the cache written by the first call
+    assert list(tmp_path.glob("parsed-*.json"))
+    assert first == second
+    assert {d.doc_id: d.sections for d in second}["sql-lock"] == load_doc(
+        "sql-lock", FIXTURES
+    ).sections

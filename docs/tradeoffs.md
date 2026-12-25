@@ -221,3 +221,39 @@ in the pool. The six queries where no retriever found the page at all stay
 missed; recall@5 is bounded above by recall@20 of the stage below. That bound
 is itself a useful number to read off the run files when deciding whether a
 wider pool or a better first stage is the next variable.
+
+## Section-aware chunking (sections512)
+
+`sections512` keeps the 512-character budget of the baseline and changes
+only where the cuts fall. The parser now records the character offset of
+every DocBook heading (h1–h6) next to the unchanged page text; the strategy
+cuts at each heading, packs whole paragraphs greedily up to 512 characters
+inside a section, splits an over-long paragraph at sentence ends, and only
+cuts mid-sentence when a single sentence exceeds the budget. Chunks are
+contiguous, non-overlapping slices of the page, so the baseline's duplicated
+64-character seams are gone. Against fixed512's 15,902 chunks it makes
+19,169: median 403 characters, with about 1,300 under 100 characters, mostly
+page-title chunks and short "See Also" sections. Those tiny chunks are kept
+rather than merged, because merging across a heading is exactly what the
+strategy exists to avoid.
+
+**Re-labelling (rule 7).** New boundaries mean new ids, so every answerable
+golden entry was labelled again for `sections512`. The tool
+(`evals/relabel.py`) projected each cited fixed512 span onto the new chunks
+and printed every overlapping candidate with its text; the labeller read
+them and chose the chunks whose text states the reference answer. 33 of 53
+selections differ from the mechanical overlap default, which is why the
+default was never going to be enough: a 512-character window often cited
+for one sentence also covers a title, a synopsis or an unrelated paragraph,
+and those became separate chunks. Label counts stayed comparable (86 chunk
+references under fixed512, 88 under sections512), so recall@5 is not made
+systematically easier or harder by the number of relevant chunks per
+question. A recurring pattern worth knowing when reading the results: a
+parameter's name is sometimes the last line of one chunk and its meaning
+the first paragraph of the next (`log_min_duration_statement`,
+`idle_in_transaction_session_timeout`, `deadlock_timeout`); both chunks are
+labelled, because the question cannot be answered without the name.
+
+Labels live beside the base ones in `relevant_chunk_ids_by_strategy`, with a
+separate lock file per strategy, so the fixed512 rows remain reproducible
+and both label sets drift-check independently.

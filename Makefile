@@ -1,4 +1,4 @@
-.PHONY: dev down pg-start pg-stop pg-status fetch index eval lint test chunks grep golden-check golden-freeze search misses
+.PHONY: dev down pg-start pg-stop pg-status fetch index eval lint test chunks grep golden-check golden-freeze golden-relabel golden-relabel-apply search misses
 
 UV ?= uv
 
@@ -31,6 +31,12 @@ golden-check:     ## validate evals/golden.jsonl against current chunk ids
 
 golden-freeze:    ## record cited chunks' text hashes (drift check); FORCE=1 to accept changes
 	$(UV) run python -m evals.golden --freeze --strategy $(or $(STRATEGY),fixed512) $(if $(FORCE),--force,)
+
+golden-relabel:   ## candidates for re-labelling under another chunking: make golden-relabel TO=sections512 OUT=proposal.json
+	$(UV) run python -m evals.relabel --to $(TO) --propose $(or $(OUT),relabel-$(TO).json)
+
+golden-relabel-apply: ## write a reviewed proposal's selections into golden.jsonl: make golden-relabel-apply TO=sections512 OUT=proposal.json
+	$(UV) run python -m evals.relabel --to $(TO) --apply $(or $(OUT),relabel-$(TO).json)
 
 index:            ## ingest corpus per config: make index CONFIG=evals/configs/baseline.yaml
 	$(UV) run python -m ingest.index $(CONFIG)

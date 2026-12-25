@@ -95,8 +95,112 @@ class FixedSizeStrategy:
         return chunks
 
 
+_SENTENCE_END = re.compile(r"(?<=[.!?:;])\s+")
+
+
+@dataclass(frozen=True)
+class SectionStrategy:
+    """Section- and paragraph-aware windows with the same size budget as fixed512.
+
+    A document is cut at every heading the parser recorded (ParsedDoc.sections);
+    no chunk ever spans two sections. Inside a section, whole paragraphs (blank
+    line separated) are packed greedily into a chunk of at most `max_chars`. A
+    paragraph longer than that is split at sentence ends, and a sentence longer
+    than that is cut hard at `max_chars`. Chunks are contiguous slices of the
+    document text (text == doc.text[start:end]) with no overlap, so adjacent
+    chunks never share a sentence and the whole document is covered.
+
+    Ids are positional, `<doc>#c<n>`, exactly as for fixed strategies, so the
+    same stability and re-labelling rules apply (CLAUDE.md rule 7). Documents
+    without heading information (plain text, markdown fixtures) are one section.
+    """
+
+    name: str
+    max_chars: int
+
+    def __post_init__(self) -> None:
+        if self.max_chars < 1:
+            raise ValueError("max_chars must be positive")
+
+    def chunk(self, doc: ParsedDoc) -> list[Chunk]:
+        spans: list[tuple[int, int]] = []
+        for sec_start, sec_end in self._sections(doc):
+            spans.extend(self._pack(doc.text, sec_start, sec_end))
+        return [
+            Chunk(
+                chunk_id=make_chunk_id(doc.doc_id, n),
+                doc_id=doc.doc_id,
+                n=n,
+                start=s,
+                end=e,
+                text=doc.text[s:e],
+            )
+            for n, (s, e) in enumerate(spans)
+        ]
+
+    @staticmethod
+    def _sections(doc: ParsedDoc) -> list[tuple[int, int]]:
+        length = len(doc.text)
+        cuts = sorted({0, length, *(o for o, _ in doc.sections if 0 < o < length)})
+        return [(a, b) for a, b in zip(cuts, cuts[1:], strict=False) if a < b]
+
+    def _pack(self, text: str, start: int, end: int) -> list[tuple[int, int]]:
+        """Greedy paragraph packing within [start, end); returns contiguous spans. The
+        separator whitespace between units stays with the earlier chunk."""
+        units = self._units(text, start, end)
+        if not units:
+            return []
+        spans: list[tuple[int, int]] = []
+        cur_start = units[0][0]
+        for u_start, u_end in units[1:]:
+            if u_end - cur_start > self.max_chars:
+                spans.append((cur_start, u_start))
+                cur_start = u_start
+        spans.append((cur_start, end))
+        return spans
+
+    def _units(self, text: str, start: int, end: int) -> list[tuple[int, int]]:
+        """Paragraphs within the span, each split further if longer than max_chars."""
+        units: list[tuple[int, int]] = []
+        pos = start
+        for m in re.finditer(r"\n\s*\n", text[start:end]):
+            p_end = start + m.start()
+            if pos < p_end:
+                units.extend(self._split_long(text, pos, p_end))
+            pos = start + m.end()
+        if pos < end:
+            units.extend(self._split_long(text, pos, end))
+        # drop leading whitespace-only unit at the section start (cannot happen after strip, safe)
+        return [(a, b) for a, b in units if text[a:b].strip()]
+
+    def _split_long(self, text: str, start: int, end: int) -> list[tuple[int, int]]:
+        if end - start <= self.max_chars:
+            return [(start, end)]
+        out: list[tuple[int, int]] = []
+        pos = start
+        for m in _SENTENCE_END.finditer(text[start:end]):
+            s_end = start + m.start()
+            if s_end > pos:
+                out.extend(self._hard_split(pos, s_end))
+            pos = start + m.end()
+        if pos < end:
+            out.extend(self._hard_split(pos, end))
+        # re-pack sentences up to max_chars so a long paragraph becomes few chunks, not many
+        packed: list[tuple[int, int]] = []
+        for a, b in out:
+            if packed and b - packed[-1][0] <= self.max_chars:
+                packed[-1] = (packed[-1][0], b)
+            else:
+                packed.append((a, b))
+        return packed
+
+    def _hard_split(self, start: int, end: int) -> list[tuple[int, int]]:
+        return [(a, min(a + self.max_chars, end)) for a in range(start, end, self.max_chars)]
+
+
 STRATEGIES: dict[str, ChunkStrategy] = {
     "fixed512": FixedSizeStrategy(name="fixed512", size=512, overlap=64),
+    "sections512": SectionStrategy(name="sections512", max_chars=512),
 }
 
 

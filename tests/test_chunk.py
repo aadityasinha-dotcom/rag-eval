@@ -8,8 +8,10 @@ from pathlib import Path
 
 import pytest
 
-from ingest.chunk import STRATEGIES, Chunk, FixedSizeStrategy, chunk_corpus
-from ingest.parse import ParsedDoc
+from ingest.chunk import STRATEGIES, Chunk, FixedSizeStrategy, SectionStrategy, chunk_corpus
+from ingest.parse import ParsedDoc, load_doc
+
+FIXTURES = Path(__file__).parent / "fixtures" / "corpus"
 
 FIXED = STRATEGIES["fixed512"]
 ID_RE = re.compile(r"^(?P<doc>[^#]+)#c(?P<n>\d+)$")
@@ -27,8 +29,8 @@ def synthetic(n_tokens: int = 300) -> str:
 # ------------------------------------------------------------- determinism
 
 
-def test_fixed512_is_the_only_strategy_and_has_expected_params() -> None:
-    assert list(STRATEGIES) == ["fixed512"]
+def test_fixed512_has_expected_params() -> None:
+    assert "fixed512" in STRATEGIES
     assert isinstance(FIXED, FixedSizeStrategy)
     assert (FIXED.size, FIXED.overlap, FIXED.stride) == (512, 64, 448)
 
@@ -151,3 +153,65 @@ def test_growing_a_document_appends_chunks_without_renumbering() -> None:
     assert len(after) > len(before)
     # every full window before the old tail is unchanged
     assert after[: len(before) - 1] == before[:-1]
+
+
+# ------------------------------------------------------------- sections512
+
+SECTIONS = STRATEGIES["sections512"]
+
+
+def _doc(text: str, sections: tuple[tuple[int, int], ...] = ()) -> ParsedDoc:
+    return ParsedDoc(doc_id="d", path=Path("d.html"), text=text, sections=sections)
+
+
+def test_registry_has_both_strategies() -> None:
+    assert list(STRATEGIES) == ["fixed512", "sections512"]
+    assert isinstance(SECTIONS, SectionStrategy) and SECTIONS.max_chars == 512
+
+
+def test_section_chunks_never_cross_headings_and_cover_the_document() -> None:
+    doc = load_doc("sql-lock", FIXTURES)
+    chunks = SECTIONS.chunk(doc)
+    assert chunks[0].start == 0 and chunks[-1].end == len(doc.text)
+    assert all(a.end == b.start for a, b in zip(chunks, chunks[1:], strict=False))  # contiguous
+    assert all(c.text == doc.text[c.start : c.end] for c in chunks)
+    for offset, _ in doc.sections:
+        assert not any(c.start < offset < c.end for c in chunks), offset
+        assert any(c.start == offset for c in chunks)  # every heading opens a chunk
+    assert [c.chunk_id for c in chunks] == [f"sql-lock#c{i}" for i in range(len(chunks))]
+    assert all(len(c.text.rstrip()) <= 512 for c in chunks)
+
+
+def test_paragraphs_pack_greedily_within_a_section() -> None:
+    strat = SectionStrategy(name="s", max_chars=30)
+    text = "Head\n\naaaa aaaa\n\nbbbb bbbb\n\ncccc cccc cccc cccc\n\nSub\n\ndddd"
+    doc = _doc(text, sections=((0, 2), (text.index("Sub"), 3)))
+    out = [c.text for c in strat.chunk(doc)]
+    # "Head\n\naaaa aaaa\n\nbbbb bbbb" is 25 chars; adding cccc would exceed 30
+    assert out == ["Head\n\naaaa aaaa\n\nbbbb bbbb\n\n", "cccc cccc cccc cccc\n\n", "Sub\n\ndddd"]
+    assert "".join(out) == text
+
+
+def test_long_paragraph_splits_at_sentence_ends_then_hard() -> None:
+    strat = SectionStrategy(name="s", max_chars=20)
+    para = "One two three. Four five six. Seven eight nine ten eleven twelve."
+    out = [c.text for c in strat.chunk(_doc(para))]
+    assert "".join(out) == para
+    assert out[0] == "One two three. " and out[1] == "Four five six. "
+    assert all(len(c) <= 20 for c in out)  # the 35-char last sentence was cut hard
+    assert len(out) == 4
+
+
+def test_section_strategy_ids_are_positional_and_deterministic() -> None:
+    text = "A\n\n" + "x" * 600 + "\n\nB\n\ny"
+    doc = _doc(text, sections=((0, 2), (text.index("B\n\ny"), 2)))
+    a = SECTIONS.chunk(doc)
+    assert a == SECTIONS.chunk(doc)
+    assert [c.n for c in a] == list(range(len(a))) and a[0].chunk_id == "d#c0"
+    # editing the second section leaves the first section's chunks untouched
+    text2 = text.replace("B\n\ny", "B\n\nzz")
+    b = SECTIONS.chunk(_doc(text2, sections=((0, 2), (text2.index("B\n\nzz"), 2))))
+    assert [(c.chunk_id, c.text) for c in a[:-1]] == [(c.chunk_id, c.text) for c in b[:-1]]
+    assert SECTIONS.chunk(_doc("")) == []
+    with pytest.raises(ValueError):
+        SectionStrategy(name="bad", max_chars=0)

@@ -97,6 +97,7 @@ make grep Q="NOWAIT is specified"       # chunk ids whose text matches, with a s
 make chunks DOC=sql-lock                # one page's chunks with ids
 make golden-check                       # shape, ids exist, cited text unchanged since freeze
 make golden-freeze                      # after a batch: record cited chunks' text hashes
+make golden-relabel TO=sections512      # new chunking: candidates per entry, then -apply, then freeze STRATEGY=
 uv run python -m evals.golden --show q007   # question, answer and labelled chunk text
 uv run python -m evals.golden --stats
 ```
